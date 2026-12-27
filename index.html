@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0a12">
+<link rel="apple-touch-icon" href="assets/img/hero_face.png">
+<meta name="robots" content="noindex">
+<title>별씨앗 이야기</title>
+<link rel="icon" href="assets/img/hero_face.png">
+<style>
+@font-face{font-family:G11;src:url(assets/font/Galmuri11.woff2)}
+@font-face{font-family:G9;src:url(assets/font/Galmuri9.woff2)}
+html,body{margin:0;height:100%;background:#0b0a12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;background:#000;display:block}
+#pad{display:none;color:#fff;font:19px G11,sans-serif;-webkit-touch-callout:none}
+.touch #pad{display:block}
+#zone{position:fixed;left:0;bottom:0;width:46%;height:100%}
+#stick{--r:66px;position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;box-sizing:border-box;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffff66}
+.b{position:fixed;box-sizing:border-box;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.b.on{background:#ffd86699;border-color:#ffd866}
+#bOk{width:88px;height:88px;right:calc(16px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));background:#ffb34733;border-color:#ffb347aa}
+#bNo{width:76px;height:76px;right:calc(108px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));font-size:16px}
+#bMenu{width:84px;height:44px;border-radius:22px;right:calc(18px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom))}
+#bFull{width:44px;height:44px;border-radius:12px;left:calc(18px + env(safe-area-inset-left));bottom:calc(196px + env(safe-area-inset-bottom));font-size:22px}
+@media (orientation:portrait){.touch #wrap{align-items:flex-start;padding-top:env(safe-area-inset-top)}#zone{height:calc(100% - 75vw - env(safe-area-inset-top))}}
+@media (orientation:landscape){#stick{left:calc(8px + env(safe-area-inset-left));width:118px;height:118px}
+#bOk{width:84px;height:84px;right:calc(8px + env(safe-area-inset-right));bottom:20px}#bNo{width:72px;height:72px;right:calc(14px + env(safe-area-inset-right));bottom:116px}
+#bMenu{width:76px;right:calc(12px + env(safe-area-inset-right));bottom:auto;top:14px}#bFull{left:calc(12px + env(safe-area-inset-left));bottom:auto;top:14px}}
+#code{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;font:18px G11,sans-serif;color:#fff;touch-action:auto}
+#code>div{width:min(88vw,460px);max-height:92vh;overflow:auto;background:#07060d;border:4px solid #fff;padding:18px;box-sizing:border-box}
+#code p{margin:0 0 12px;line-height:1.5;white-space:pre-line}#code textarea{width:100%;height:96px;box-sizing:border-box;background:#1a1730;color:#cfe8ff;border:2px solid #4b4570;font:14px monospace;-webkit-user-select:text;user-select:text}
+#code button{font:18px G11,sans-serif;color:#fff;background:#2c2750;border:2px solid #ffb347;padding:10px 16px;margin:12px 8px 0 0}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="640" height="480"></canvas></div>
+<div id="pad"><div id="zone"></div><div id="stick"><div id="knob"></div></div>
+<div class="b" id="bOk" data-k="ok">확인</div><div class="b" id="bNo" data-k="no">취소<br>달리기</div><div class="b" id="bMenu" data-k="menu">메뉴</div><div class="b" id="bFull">⛶</div></div>
+<script src="js/tiles.js?v=37795d3"></script><script src="js/data.js?v=37795d3"></script><script src="js/data2.js?v=37795d3"></script><script src="js/engine.js?v=37795d3"></script>
+<script src="js/world.js?v=37795d3"></script><script src="js/patterns.js?v=37795d3"></script><script src="js/patterns2.js?v=37795d3"></script><script src="js/battle.js?v=37795d3"></script>
+<script src="js/smith.js?v=37795d3"></script><script src="js/menu.js?v=37795d3"></script><script src="js/ch2.js?v=37795d3"></script><script src="js/main.js?v=37795d3"></script>
+</body></html>

@@ -1,0 +1,14 @@
+# 사용한 자료
+
+| 자료 | 만든 사람 | 출처 | 라이선스 |
+|---|---|---|---|
+| Ninja Adventure Asset Pack (캐릭터·몬스터·맵·이펙트·음악·효과음) | Pixel-boy, AAA | https://pixel-boy.itch.io/ninja-adventure-asset-pack | CC0 1.0 |
+| Galmuri11, Galmuri9 글꼴 | Lee Minseo (quiple) | https://github.com/quiple/galmuri | SIL OFL 1.1 (assets/font/OFL.txt) |
+
+캐릭터 이름, 이야기, 코드, 탄막 패턴은 이 게임을 위해 새로 만들었다. 델타룬의 그림·음악·글은 쓰지 않았다.
+
+허수(허수아비)·빈 막대·목검 그림은 이 게임을 위해 `tools/draw_scare.py`로 직접 그렸다.
+
+2장의 저울이·꽝이·기억 병·솥뚜껑·0% 검·먹물 붓 그림은 `tools/prepare_ch2.py`로 직접 그렸다. 뭉치, 먹물이, 도리와 그 밖의 2장 캐릭터·몬스터·음악은 Ninja Adventure 자료이고, 일부는 색만 바꿨다.
+
+연습 더미 그림은 `tools/draw_dummy.py`로 직접 그렸다.
