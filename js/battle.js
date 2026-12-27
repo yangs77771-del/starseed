@@ -131,7 +131,7 @@ async function doAction(a){const m=a.m;
   if(it.party){for(const q of B.party)if(q.hp>0)heal(q,it.heal);}else if(it.heal)heal(a.t,it.heal);if(it.tp){B.tp=Math.min(100,B.tp+it.tp);sfx('power');}if(it.revive){if(a.t.hp<=0)a.t.hp=0;heal(a.t,Math.round(a.t.st.hp*it.revive));}await wait(36);m.pose='idle';B.info='';}}
 // 같은 말을 반복하면 효과가 줄어든다: 100% → 40% → 10% → 0
 function fade(t,k,v){const n=t.used[k]=(t.used[k]||0)+1,r=[1,.4,.1,0][Math.min(3,n-1)];if(n>1)popup('또?',{x:t.x,y:t.y-24,e:t.e},'#8f8bb0');return Math.round(v*r);}
-function addMercy(t,v){t.mercy=clamp(t.mercy+v,0,100);popup((v>0?'마음 +':'마음 ')+v+'%',t,v>0?'#ffe27a':'#8f8bb0');sfx(v>0?'spirit':'cancel');}
+function addMercy(t,v){t.mercy=clamp(t.mercy+v,0,100);popup((v>0?'마음 +':'마음 ')+v+'%',t,v>0?'#ffe27a':'#8f8bb0');sfx(v>0?'warm':'cancel');}
 function heal(m,v){if(ruled('seal'))v=Math.round(v/2);m.hp=Math.min(m.st.hp,Math.max(0,m.hp)+v);m.pose='idle';popup('+'+v,{x:m.x+40,y:m.y+60,e:{}},'#7dff9a');sfx('heal');}
 function popup(s,t,c){B.pops.push({s:String(s),x:t.x,y:t.y-(t.e.sheet?110:60),c,t:0});}
 const FX={cut:['fx_cut',32,32,4,4],cutx:['fx_cutx',32,32,4,4],boom:['fx_boom',40,40,9,4],thunder:['fx_thunder',20,28,8,6],ice:['fx_ice',32,32,10,4],spark:['fx_spark',30,35,9,4],circle:['fx_circle',32,32,4,5],claw:['fx_claw',32,32,4,4],curve:['fx_curve',32,32,4,4],water:['fx_water',40,33,11,4],spike:['fx_spike',60,48,9,3],flam:['fx_flam',40,30,5,4]};
