@@ -11,6 +11,8 @@
 
 마음이 오를 때 나는 소리(warm.wav)는 `tools/make_warm.py`로 직접 만들었다.
 
+허수 노래(hidden1.mp3)는 이 게임을 만든 사람이 수노(Suno) AI로 만들어 온 노래다.
+
 2장의 저울이·꽝이·기억 병·솥뚜껑·0% 검·먹물 붓 그림은 `tools/prepare_ch2.py`로 직접 그렸다. 뭉치, 먹물이, 도리와 그 밖의 2장 캐릭터·몬스터·음악은 Ninja Adventure 자료이고, 일부는 색만 바꿨다.
 
 연습 더미 그림은 `tools/draw_dummy.py`로 직접 그렸다.
