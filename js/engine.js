@@ -17,7 +17,7 @@ const SV={move:.35,ok:.45,cancel:.45,talk:.16,graze:.3,hit:.7,hurt:.8,whoosh:.5}
 function sfx(n,rate){ if(!SFX[n]){SFX[n]=[0,1,2].map(()=>{const a=new Audio('assets/sfx/'+n+'.wav');a.preload='auto';return a;});SFX[n].i=0;}
  const p=SFX[n],a=p[p.i=(p.i+1)%3];a.volume=clamp((SV[n]||.6)*G.vol*1.4,0,1);a.playbackRate=rate||1;try{a.currentTime=0;}catch(e){}const q=a.play();q&&q.catch(()=>{});}
 // 직접 만든 노래(mp3). 파일이 없으면 뒤에 적은 원래 노래가 나온다
-const SONGS={hidden1:'hidden'};
+const SONGS={hidden1:'hidden',kkwang1:'kkwang'};
 function bgm(n){ if(BGM.name===n)return;BGM.name=n;if(BGM.cur){BGM.cur.pause();BGM.cur=null;}
  if(!n)return;const go=f=>{const a=BGM.cur=new Audio('assets/bgm/'+f);a.loop=true;a.volume=G.vol*.55;a.play().catch(()=>{});return a;};
  const a=go(n+(SONGS[n]?'.mp3':'.ogg'));if(SONGS[n])a.onerror=()=>{if(BGM.cur===a)go(SONGS[n]+'.ogg');};}
