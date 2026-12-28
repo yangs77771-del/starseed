@@ -7,7 +7,7 @@ const IMG={};
 const IMG_NAMES=('TilesetFloor TilesetNature TilesetHouse TilesetWater TilesetElement chest boss fx_cut fx_cutx fx_boom fx_thunder fx_ice fx_spark b_ball b_rock b_leaf TilesetVillageAbandoned TilesetTemple snake lantern lizard spirit eye skull frog frog_face tengu tengu_face shade shade_face scare scare_face scarepole dummy dummy_face fx_circle fx_claw fx_curve fx_water fx_spike fx_flam '+Object.keys(WEAPONS).map(k=>'w_'+k).join(' ')+' '+
  ['hero','lumi','warrior','mage','rogue','elder','master','shop','inn','kid','smith','slime','mushroom','bat'].map(n=>n+' '+n+'_face').join(' ')+' boss_face').split(' ').concat(IMG2);
 function loadAll(){
- const ps=IMG_NAMES.map(n=>new Promise((ok,no)=>{const i=IMG[n]=new Image();i.onload=ok;i.onerror=()=>no(new Error('그림 없음: '+n));i.src='assets/img/'+n+'.png';}));
+ const ps=IMG_NAMES.map(n=>new Promise((ok,no)=>{const i=IMG[n]=new Image(),u='assets/img/'+n+'.png';let k=0;i.onload=ok;i.onerror=()=>{if(++k>5)no(new Error('그림 없음: '+n));else setTimeout(()=>{i.src=u+'?r='+k;},300*k);};i.src=u;})); // 인터넷이 잠깐 끊겨도 다섯 번까지 다시 받는다
  ps.push(document.fonts.load('24px G11','가'),document.fonts.load('20px G9','가'));
  return Promise.all(ps);
 }
