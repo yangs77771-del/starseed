@@ -12,7 +12,9 @@ Object.assign(SKILLS,{
  // ── 4장에서 자기 옛날을 마주한 순간에 배우는 스킬 ── 움직임은 battle4.js
  paperstar:{name:'종이별',job:'star4',need:'sk4h',tp:26,type:'paper',target:'enemy',get desc(){const n=typeof B!=='undefined'&&B?starsNow():0;return`모아 둔 종이별을 한꺼번에 던진다. 지금 ${n}개! (턴마다 2개, 탄을 스치면 1개)`;}},
  doze:{name:'졸리면 자도 돼',job:'lumi',lv:1,need:'sk4l',tp:36,type:'doze',target:'party',desc:'적이 꾸벅꾸벅 존다. 탄막이 느려지고 공격 -25%, 모두 체력 15% 회복.'},
+ whale:{name:'별고래',job:'lumi',lv:1,need:'sk4l',tp:74,type:'mag',pow:10,target:'enemy',fx:'spark',show:'whale',desc:'별자리 고래를 깨워 적에게 뛰어들게 한다. 루미의 가장 센 마법.'},
  hide:{name:'숨바꼭질',job:'dori',lv:1,need:'sk4d',tp:44,type:'hide',target:'party',desc:'모두 솥 안에 숨는다! 이번 턴 피해 -70%, 막은 만큼 크게 돌려준다.'},
+ potfall:{name:'하늘에서 솥이!',job:'dori',lv:1,need:'sk4d',tp:48,type:'phys',pow:14,target:'all',fx:'boom',show:'pot',desc:'솥을 하늘 높이 던진다. 집채만 해져서 적 모두에게 떨어진다!'},
 });
 Object.assign(WEAPONS,{
  icicle:{name:'고드름 창',ch:4,tier:6,atk:78,mag:30,skill:'w_icicle',cost:2600,mats:{iceshell:5,slushb:4},desc:'처마 밑에서 천 년 자란 고드름. 절대 안 녹는다.'},
