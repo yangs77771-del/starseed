@@ -10,7 +10,7 @@ const GIFTS={
  it:['회복 아이템 10개씩',S=>{addAll(S.items,['bread','stew','candy','feather'],10);return'빵, 스튜, 별사탕, 부활의 깃털 10개씩';}],
  wd:['강화 보호권 20개',S=>{addAll(S.items,['ward'],20);return'강화 보호권 20개';}],
  mt:['재료 30개씩',S=>{addAll(S.mats,Object.keys(MATS),30);return'모든 재료 30개씩';}],
- aw:['달빛 난무 각성',S=>{const k='thousand';S.ranks[k]=Math.max(1,S.ranks[k]||0);S.uses[k]=Math.max(AWAKEN_USES,S.uses[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return'각성 달빛 난무';}],
+ aw:['달빛 난사 (달빛 난무 각성)',S=>{const k='thousand';S.ranks[k]=Math.max(1,S.ranks[k]||0);S.uses[k]=Math.max(AWAKEN_USES,S.uses[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return'달빛 난사';}],
  sp:['스킬 점수 +10',S=>{S.pts+=10;return'스킬 점수 10점';}],
  br:['그냥 빵 하나',S=>{addAll(S.items,['bread'],1);return'그냥 빵 하나';}],
  gd:['골드 +5000',S=>{S.gold+=5000;return'골드 5000';}],

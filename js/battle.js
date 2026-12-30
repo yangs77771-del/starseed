@@ -32,7 +32,7 @@ function skEffect(k){const s=SKILLS[k],m=skMul(k),p=v=>Math.round(v*100)+'%',o=[
  if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(s.pow*DMG*m/AWK_UP*s.hits*STORM)} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
  if(s.type==='heal')o.push(`최대 체력의 ${p(s.pow*m)} 회복`);if(s.type==='mercy')o.push(`마음 +${s.pow}%, 보스 +9%`);
  o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
-const skName=k=>(awake(k)?'각성 ':'')+SKILLS[k].name;
+const skName=k=>awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
 const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...G.S.slots];
 const skillTp=(k)=>{const s=SKILLS[k];return s.job===G.S.job&&s.job!=='novice'?Math.round(s.tp*.85):s.tp;};
 const allySkills=j=>Object.keys(SKILLS).filter(k=>{const s=SKILLS[k],F=G.S.flags;return s.job===j&&s.lv<=G.S.lv&&(!s.need||F[s.need])&&(!s.until||!F[s.until])&&!(F.solo&&k==='prayer');});
@@ -237,7 +237,7 @@ async function endWin(){const S=G.S;G.lastHits=B.hits;B.mode='act';for(const m o
  await note(`싸움이 끝났다! 경험치 ${ex}, ${go}골드.`+(Object.keys(got).length?'\n전리품: '+Object.entries(got).map(([k,n])=>`${MATS[k]} x${n}`).join(', '):''));
  if(Math.random()<.08*B.foes.length&&!B.foes[0].e.boss){S.items.ward=(S.items.ward||0)+1;await note('강화 보호권을 주웠다!');}
  if(bk){S.books[bk]=1;sfx('secret');await note(`스킬북 "${SKILLS[bk].name}"을 얻었다!\n메뉴의 스킬에서 배울 수 있다.`);}
- if(B.awk){sfx('power');G.flash=1;await note(`${SKILLS[B.awk].name}이(가) 각성했다! 위력이 크게 올랐다!`.replace('이(가)',(SKILLS[B.awk].name.charCodeAt(SKILLS[B.awk].name.length-1)-44032)%28?'이':'가'));}
+ if(B.awk){sfx('power');G.flash=1;await note(SKILLS[B.awk].awkName?`${SKILLS[B.awk].name}가 각성해 "${SKILLS[B.awk].awkName}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`:`${SKILLS[B.awk].name}이(가) 각성했다! 위력이 크게 올랐다!`.replace('이(가)',(SKILLS[B.awk].name.charCodeAt(SKILLS[B.awk].name.length-1)-44032)%28?'이':'가'));}
  while(S.lv<MAX_LV&&S.exp>=expNext(S.lv)){S.exp-=expNext(S.lv);S.lv++;S.pts+=2;healAll();sfx('level');await note((`레벨 ${S.lv}(이)가 되었다! 체력이 모두 회복되었다.`+(solo()?'':'\n스킬 점수 2점을 얻었다. 메뉴(C)에서 스킬을 배우자!')).replace('(이)가',[1,3,6,7,8,0].includes(S.lv%10)?'이':'가'));
   if(S.lv===3&&S.job==='novice')await note('이제 전직할 수 있다!\n마을의 빨간 지붕 도장으로 스승님을 찾아가자.');if(S.lv===8&&S.flags.lumi)await note('루미가 새 스킬 "모두의 기도"를 익혔다!');if(S.lv===18&&S.flags.dori)await note('도리가 새 스킬 "모두 내 뒤로!"를 익혔다!');}
  await fadeTo(1);return'win';}
