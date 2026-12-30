@@ -10,7 +10,7 @@ const nickClean=s=>String(s||'').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/g,'
 function nick(v){try{if(v){localStorage.setItem('starseed_nick',v);G.nick=v;}G.nick=G.nick||nickClean(localStorage.getItem('starseed_nick'));}catch(e){}if(!G.nick){G.nick=pick(NICKS[0])+' '+pick(NICKS[1]);try{localStorage.setItem('starseed_nick',G.nick);}catch(e){}}return G.nick;}
 async function nickMenu(){const v=await codeBox('접속자 목록에 보일 별명이에요. (열 글자까지)\n누구나 볼 수 있으니 진짜 이름은 쓰지 마세요.\n지금 별명: '+nick(),'',[['바꾸기',(t,p,end)=>{const s=nickClean(t.value);if(!s){p.textContent='한글, 영어, 숫자로 써 주세요.';return;}end(s);}],['닫기',(t,p,end)=>end()]]);if(v){nick(v);await say('',`별명을 "${v}"(으)로 바꿨다!`);}}
 // 다른 파일이 쓰는 창구 (js/sleeve.js, js/cheat.js)
-const NETV=3; // 새 종류의 선물을 더하면 올린다 (1 처음, 2 달빛 난사, 3 최종 각성과 노히트 기록)
+const NETV=4; // 새 종류의 선물을 더하면 올린다 (1 처음, 2 달빛 난사, 3 최종 각성과 노히트 기록, 4 미루 노히트 기록)
 G.net={id:'',on:null,tell:()=>false,people:()=>[],sent:new Map(),v:0,changed(){this.v++;}};
 {const h=location.hostname,forced=/[?&]online\b/.test(location.search);
  if(h==='yangs77771-del.github.io'||h==='localhost'||forced){
