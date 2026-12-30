@@ -141,7 +141,7 @@ function heal(m,v){if(ruled('seal'))v=Math.round(v/2);m.hp=Math.min(m.st.hp,Math
 function popup(s,t,c){B.pops.push({s:String(s),x:t.x,y:t.y-(t.e.sheet?110:60),c,t:0});}
 const FX={cut:['fx_cut',32,32,4,4],cutx:['fx_cutx',32,32,4,4],boom:['fx_boom',40,40,9,4],thunder:['fx_thunder',20,28,8,6],ice:['fx_ice',32,32,10,4],spark:['fx_spark',30,35,9,4],circle:['fx_circle',32,32,4,5],claw:['fx_claw',32,32,4,4],curve:['fx_curve',32,32,4,4],water:['fx_water',40,33,11,4],spike:['fx_spike',60,48,9,3],flam:['fx_flam',40,30,5,4]};
 // ── 달빛 난무 ── 밤이 내리고 보름달이 뜬다. 다섯 번 스쳐 지나가고, 여섯 번째에 달째로 벤다. 각성하면 붉은 달
-const MOON=[{c:'190,220,255',s:'#dfeeff',m:'#f4f8ff',k:'#c3d2ee'},{c:'255,120,190',s:'#ffd6ec',m:'#ffd9e6',k:'#e08fb4'}];
+const MOON=[{p:'255,95,180',b:'#ffc2e4',c:'190,220,255',s:'#dfeeff',m:'#f4f8ff',k:'#c3d2ee'},{p:'255,60,150',b:'#ffd6ec',c:'255,120,190',s:'#ffd6ec',m:'#ffd9e6',k:'#e08fb4'}];
 const MCUT=[[-.5,-96,20],[.6,92,24],[-1.25,-60,-46],[1.15,64,-40],[.05,-104,-8],[-.62,0,0]]; // 각도, 분신이 나타나는 자리
 const mEase=k=>1-(1-k)**3;
 async function moonOpen(m,t){B.moon={t:0,cy:t.y-(t.e.sheet?80:36),x:t.x,m,T:MOON[awake('thousand')?1:0],cuts:[],bits:[],gh:[],hide:0,split:0,out:0};sfx('spirit',.7);await wait(30);sfx('whoosh',1.3);const M0=B.moon;for(let i=0;i<5;i++)M0.gh.push({x:m.x+i*34,y:m.y-i*13,t:-i*2,d:3});M0.hide=1;await wait(14);}
@@ -158,9 +158,9 @@ function moonBack(){const Q=B.moon,T=Q.T,a=clamp(Q.t/20,0,1)*(Q.out?clamp(1-Q.ou
 // 적 앞: 분신, 초승달 모양 칼자국, 달 조각
 function moonFront(){const Q=B.moon,T=Q.T,img=imgOf(Q.m.k);if(Q.hush){g.fillStyle='rgba(0,0,8,.55)';g.fillRect(0,0,640,322);}
  for(const q of Q.gh){if(q.t<0)continue;const k=1-q.t/18;actor(img,q.d,q.atk?4:G.t%8<4?1:3,q.x+(q.atk?(q.d===3?1:-1)*mEase(q.t/18)*46:0),q.y,5,{alpha:k*.9,filter:T===MOON[1]?'grayscale(1) sepia(1) hue-rotate(280deg) saturate(2.6) brightness(1.4)':'grayscale(1) sepia(1) hue-rotate(180deg) saturate(1.5) brightness(1.9)'});}
- g.save();g.beginPath();g.rect(0,0,640,322);g.clip();g.globalCompositeOperation='lighter';
- for(const c of Q.cuts){const L=c.big?430:185,o=mEase(clamp(c.t/(c.big?7:6),0,1)),f=1-clamp((c.t-6)/34,0,1);g.save();g.translate(Q.x,Q.cy);g.rotate(c.a);for(const[w,col,al]of[[c.big?44:34,`rgb(${T.c})`,.35],[c.big?22:19,`rgb(${T.c})`,.7],[c.big?9:8,'#fff',1]]){g.globalAlpha=al*f;g.fillStyle=col;const x0=-L,x1=-L+2*L*o,W=w*(.35+.65*f);g.beginPath();g.moveTo(x0,0);g.quadraticCurveTo((x0+x1)/2,-W*(c.big?1:2.1),x1,0);g.quadraticCurveTo((x0+x1)/2,c.big?W:-W*.7,x0,0);g.fill();}g.restore();}
- for(const b of Q.bits){g.globalAlpha=1-b.t/b.l;g.fillStyle=b.r>4?'#fff':T.s;g.save();g.translate(b.x,b.y);g.rotate(b.t*.12);g.beginPath();g.moveTo(0,-b.r*1.6);g.lineTo(b.r*.7,0);g.lineTo(0,b.r*1.6);g.lineTo(-b.r*.7,0);g.fill();g.restore();}g.restore();}
+ g.save();g.beginPath();g.rect(0,0,640,322);g.clip();
+ for(const c of Q.cuts){const L=c.big?430:185,o=mEase(clamp(c.t/(c.big?7:6),0,1)),f=1-clamp((c.t-6)/34,0,1);g.save();g.translate(Q.x,Q.cy);g.rotate(c.a);for(const[w,col,al]of[[c.big?52:40,`rgb(${T.p})`,.55],[c.big?28:24,`rgb(${T.p})`,.9],[c.big?8:7,'#ffe6f4',1]]){g.globalAlpha=al*f;g.fillStyle=col;const x0=-L,x1=-L+2*L*o,W=w*(.35+.65*f);g.beginPath();g.moveTo(x0,0);g.quadraticCurveTo((x0+x1)/2,-W*(c.big?1:2.1),x1,0);g.quadraticCurveTo((x0+x1)/2,c.big?W:-W*.7,x0,0);g.fill();}g.restore();}
+ for(const b of Q.bits){g.globalAlpha=1-b.t/b.l;g.fillStyle=b.r>4?'#fff':T.b;g.save();g.translate(b.x,b.y);g.rotate(b.t*.12);g.beginPath();g.moveTo(0,-b.r*1.6);g.lineTo(b.r*.7,0);g.lineTo(0,b.r*1.6);g.lineTo(-b.r*.7,0);g.fill();g.restore();}g.restore();}
 function fx(n,t){B.fx.push({q:FX[n],x:t.x,y:t.y-(t.e.sheet?80:36),t:0});}
 async function damage(t,v,c='#fff'){if(ruled('x2'))v*=2;t.hp-=v;if(t.e.last&&!B.lastGo&&t.hp<1)t.hp=1;t.shake=14;popup(v,t,c);sfx('hit',rand(.9,1.1));
  if(t.hp<=0){t.hp=0;t.gone=true;B.exp=(B.exp||0)+t.e.exp;B.gold=(B.gold||0)+t.e.gold;G.S.kills++;if(t.e.boss)G.lastSpared=false;t.dead=true;await wait(12);sfx('whoosh',.7);for(let i=0;i<20;i++){t.alpha=1-i/20;t.x+=3;await wait(1);}}}
