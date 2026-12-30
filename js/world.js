@@ -122,6 +122,7 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
   if(M.path[i]){const t=autotile(PATH_TILES,at('path'),x,y);g.drawImage(fl,(t[0]+sh)*16,(t[1]+(M.pathShiftY||0))*16,16,16,dx,dy,TS,TS);}
   else if(M.water[i]){const t=autotile(WATER_TILES,at('water'),x,y);g.drawImage(wa,t[0]*16,t[1]*16,16,16,dx,dy,TS,TS);}
   else if((x*7+y*13)%11===0)g.drawImage(fl,(M.floor[0]+1+(x+y)%4)*16,M.floor[1]*16,16,16,dx,dy,TS,TS);}
+ for(const[x,y]of M.pools||[])drawPool(x*TS-cx,y*TS-cy);
  const L=[];
  for(const o of M.objs){if(o.n==='gachaoff'){const x=o.x*TS-cx+48,y=o.y*TS-cy;L.push([o.b,()=>{const i=IMG.gachaoff,s=2.2,on=tickets()===3&&!G.S.flags.gacha;if(on)glow(x,y+80,60+Math.sin(G.t/14)*12,'255,138,224');g.drawImage(i,x-i.width*s/2,y+144-i.height*s,i.width*s,i.height*s);}]);continue;}const q=OBJ[o.n],dx=o.x*TS-cx,dy=o.y*TS-cy;if(dx>640||dy>480||dx+q[3]*TS<0||dy+q[4]*TS<0)continue;
   L.push([o.b,()=>{g.drawImage(IMG[q[0]],q[1]*16,q[2]*16,q[3]*16,q[4]*16,dx,dy,q[3]*TS,q[4]*TS);
@@ -144,7 +145,7 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
  if(M.mul){g.globalCompositeOperation='multiply';g.fillStyle=M.mul;g.fillRect(0,0,640,480);g.globalCompositeOperation='source-over';}
  if(M.dark){g.fillStyle=M.tint||'rgba(22,20,72,.38)';g.fillRect(0,0,640,480);g.globalCompositeOperation='screen';glow(P.x+24-cx,P.y+24-cy,150,'120,110,190',.35);g.globalCompositeOperation='source-over';
   for(let i=0;i<16;i++){const x=((i*173+G.t*.3+Math.sin(G.t/60+i)*30-cx*.8)%680+680)%680-20,y=((i*97+Math.sin(G.t/45+i*2)*24-cy*.8)%520+520)%520-20;g.fillStyle=`rgba(190,255,150,${.35+.35*Math.sin(G.t/20+i*3)})`;g.fillRect(x|0,y|0,4,4);}}
- if(M.rain)drawUnder(cx,cy);
+ if(M.rain)drawUnder(cx,cy);if(M.sky)M.sky(cx,cy);
  if(M.title>0&&!G.layers.length){g.globalAlpha=clamp(M.title/30,0,1);box(200,20,240,54);text(M.name,320,35,{align:'center'});g.globalAlpha=1;}}
 function glow(x,y,r,c,a=.5){if(r<=0)return;const q=g.createRadialGradient(x,y,2,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
 function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.fill();}
@@ -173,7 +174,7 @@ async function stoneTouch(n){const F=G.S.flags;if(F.gate||F['stone'+n])return sa
  if(n===need){F['stone'+n]=1;sfx('secret');G.flash=.6;await say('',`별기둥에 빛이 돌아왔다! (${n}/3)`);if(n===3){F.gate=1;G.shake=14;sfx('impact',.7);await wait(40);paint0(17,9,6,1);M.spots=M.spots.filter(s=>s.y!==9);await say('','쿠구구궁... 어딘가에서 돌문이 열렸다!');}save();}
  else{F.stone1=F.stone2=F.stone3=0;sfx('fail');G.shake=8;await say('','별빛이 흩어지며 기둥이 모두 꺼졌다!\n순서가 틀린 것 같다. 가운데 석판을 다시 읽어 보자.');sfx('spirit');await startBattle(['spirit','eye']);}}
 function paint0(x,y,w,h){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(!M.objs.some(o=>{const q=OBJ[o.n],b=q[5];return b&&i>=o.x+b[0]&&i<o.x+b[0]+b[2]&&j>=o.y+b[1]&&j<o.y+b[1]+b[3];}))M.block[j*M.w+i]=0;}
-async function shopTalk(ch=1){const S=G.S;await say('상인',ch>1?'야시장 특별 할인은... 역시 없습니다!':'어서 오세요! 모험가 할인은... 없습니다!');let at=0;
+async function shopTalk(ch=1){const S=G.S;await say('상인',ch>2?'야시장에서 배 타고 왔어요! 우산은 안 팔려서 반값... 아니, 제값!':ch>1?'야시장 특별 할인은... 역시 없습니다!':'어서 오세요! 모험가 할인은... 없습니다!');let at=0;
  for(;;){const rows=[...Object.entries(ITEMS).filter(([k,v])=>(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,label:v.name,right:v.price+'G',desc:v.desc+`  (가진 수: ${S.items[k]||0})`,off:S.gold<v.price})),...Object.entries(GEAR).filter(([k,v])=>!v.secret&&(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,gear:1,label:v.name,right:S.gear[k]?'구입함':v.price+'G',desc:v.desc,off:S.gear[k]||S.gold<v.price}))];
   at=await choose(rows,{x:120,y:70,w:400,start:at,under:()=>{box(120,14,400,52);text('가진 돈',142,28);text(S.gold+' G',500,28,{align:'right',color:'#ffd866'});}});
   if(at<0)return;const r=rows[at];S.gold-=r.v.price;sfx('coin');if(r.gear){gain(r.k);healClamp();if(!worn(r.k))await say('상인','장신구 칸이 꽉 찼네요! 메뉴의 "장신구"에서 바꿔 끼우세요.');}else S.items[r.k]=(S.items[r.k]||0)+1;}}

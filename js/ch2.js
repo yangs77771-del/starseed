@@ -22,13 +22,13 @@ Object.assign(MAPS,{
   if(F.frog==='friend')m.npcs.push({sheet:'frog',x:41,y:9,big:true,run:()=>say('꿀꺽이','개굴! 배웅 나왔다굴! 산 너머 노래도 배워 오라굴!')});
   m.exits=[{x:43,y:10,w:1,h:2,to:'village',tx:2,ty:11,dir:3},{x:0,y:8,w:1,h:2,to:'moon',tx:27,ty:10,dir:2}];return m;},
  moon(){const m=newMap(30,22);m.name='달무리 마을';const F=G.S.flags,night=F.momMet&&!F.ch2end;m.bgm=F.momMet&&!F.ch2end?'sad':'moon';m.floor=[11,5];m.pathShift=11;m.pathShiftY=-7;m.dark=!!night;m.tint='rgba(26,18,70,.46)';
-  paint(m,'path',3,10,27,2);paint(m,'path',13,3,3,15);paint(m,'path',10,13,9,5);
+  paint(m,'path',0,10,30,2);paint(m,'path',13,3,3,15);paint(m,'path',10,13,9,5);
   put(m,'home',4,7);put(m,'glassHouse',9,7);put(m,'bakery',18,7);put(m,'innHouse',23,7);put(m,'pillar',14,5);put(m,'saveStatue',11,12);put(m,'well',14,15);put(m,'berryTub',21,9);put(m,'crateB',17,9);
   paint(m,'water',21,14,6,5);put(m,'pinkTree',3,13);put(m,'pinkTree',6,16);put(m,'pinkTree',24,3);put(m,'pinkTree',7,2);
-  decorate(m,71,(x,y)=>(x>1&&y>1&&x<28&&y<20)||(x>=28&&(y===10||y===11)),['pinkRound','round'],['bush','fern'],['flower','flower2','flower3','flower3']);
+  decorate(m,71,(x,y)=>(x>1&&y>1&&x<28&&y<20)||((x>=28||x<2)&&(y===10||y===11)),['pinkRound','round'],['bush','fern'],['flower','flower2','flower3','flower3']);
   m.npcs=[{img:'mom',x:19,y:10,run:momTalk},{img:'gran',x:8,y:12,run:granTalk},{img:'fisher',x:20,y:16,run:fisherTalk},{img:'bard',x:16,y:17,run:bardTalk}];
-  m.spots=[{x:11,y:13,w:2,h:1,run:saveTalk},{x:14,y:15,w:1,h:1,run:wellTalk},{x:14,y:7,w:1,h:1,run:()=>say('','별등이 환하게 빛나고 있다.\n받침돌에 작은 글씨. "루미가 제일 먼저 켜는 등."')},{x:5,y:9,w:1,h:1,run:()=>say('루미',F.ch2end?'내 방이야! ...엄마가 매일 청소했대. 누구 방인지도 모르면서.':'여기 우리 집인데... 문패에서 내 이름만 지워져 있어.')}];
-  m.exits=[{x:29,y:10,w:1,h:2,to:'pass',tx:2,ty:8,dir:3}];
+  m.spots=[{x:11,y:13,w:2,h:1,run:saveTalk},{x:14,y:15,w:1,h:1,run:wellTalk},{x:14,y:7,w:1,h:1,run:()=>say('','별등이 환하게 빛나고 있다.\n받침돌에 작은 글씨. "루미가 제일 먼저 켜는 등."'+(F.ch3end?'\n그 밑에 새 글씨. "졸리면 자도 됨."':''))},{x:5,y:9,w:1,h:1,run:()=>say('루미',F.ch2end?'내 방이야! ...엄마가 매일 청소했대. 누구 방인지도 모르면서.':'여기 우리 집인데... 문패에서 내 이름만 지워져 있어.')}];
+  m.exits=[{x:29,y:10,w:1,h:2,to:'pass',tx:2,ty:8,dir:3},...(F.ch2end?[{x:0,y:10,w:1,h:2,to:'ferry',tx:33,ty:9,dir:2}]:[])];if(!F.ch2end)m.door={x:0,y:10,w:1,h:2,hide:1,run:()=>say('','서쪽은 안개 나루. 안개가 너무 짙어서 아직은 갈 수 없다.')};
   if(!F.momMet)m.boss={id:'mung',x:19,y:9,hide:1,zone:[20,8,2,5],run:momScene};return m;},
  market(){const m=newMap(42,27);m.name='그믐 야시장';const F=G.S.flags;m.bgm=F.stolen?'lumi':'market';m.floor=[11,19];m.pathShift=11;m.pathShiftY=7;m.dark=true;m.tint=F.ch2end?'rgba(12,8,40,.6)':'rgba(44,14,74,.36)';
   const rs=[[3,12,37,3],[4,12,3,11],[18,0,3,24],[34,12,3,10]],cl=[[2,18,8,7],[12,3,15,7],[12,17,15,7],[29,17,11,8]];
@@ -79,7 +79,7 @@ function setDoor(){const d=M.door;if(!d)return;paint(M,'block',d.x,d.y,d.w,d.h);
 function openDoor(){const d=M.door;if(!d)return;for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)M.block[(d.y+j)*M.w+d.x+i]=0;M.spots=M.spots.filter(s=>!s.door);M.door=null;G.shake=10;sfx('impact',.8);}
 function drawDoor(cx,cy){const d=M.door;if(!d||d.hide)return;const x=d.x*TS-cx,y=(d.y-1)*TS-cy,w=d.w*TS;g.fillStyle='#231a38';g.fillRect(x,y,w,TS*2);for(let i=0;i<d.w;i++){g.fillStyle=M.id==='vault'||d.wet?'rgba(150,210,255,.45)':'#6a4a34';g.fillRect(x+i*TS+3,y+4,TS-6,TS*2-8);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+i*TS+8,y+8,6,TS*2-18);}star(x+w/2,y+TS,12,'#ffd866');}
 // ── 지금 할 일 ──
-function objective2(){const F=G.S.flags;if(F.ch2end)return F.gacha?'2장 끝! 3장을 기다리기':'뒷골목의 뽑기 기계 조사하기';if(F.mung)return'그믐 뭉치 마주하기';if(F.ink)return'등불 마루에서 주인 만나기';if(F.shelves)return'창고 안쪽으로 들어가기';if(F.dori)return M&&M.id==='vault'?'기억 병 세 개를 제자리에':'야시장 북쪽 기억 창고로';if(F.stolen)return'동쪽 뒷골목으로 도둑 쫓기';if(F.scale)return'야시장 둘러보기';if(F.momMet)return'마을 우물 들여다보기';if(F.ch2)return'루미의 고향, 달무리 마을로';return'서쪽 고갯길로 가기 (2장)';}
+function objective2(){const F=G.S.flags;if(F.ch2end)return ch3Goal();if(F.mung)return'그믐 뭉치 마주하기';if(F.ink)return'등불 마루에서 주인 만나기';if(F.shelves)return'창고 안쪽으로 들어가기';if(F.dori)return M&&M.id==='vault'?'기억 병 세 개를 제자리에':'야시장 북쪽 기억 창고로';if(F.stolen)return'동쪽 뒷골목으로 도둑 쫓기';if(F.scale)return'야시장 둘러보기';if(F.momMet)return'마을 우물 들여다보기';if(F.ch2)return'루미의 고향, 달무리 마을로';return'서쪽 고갯길로 가기 (2장)';}
 // ── 1. 산 너머로 ──
 async function ch2Start(){const F=G.S.flags;delete M.boss;await fadeTo(1);await say('','별등이 다시 켜지고, 사흘이 지났다.');await fadeTo(0);
  await say('루미','하루! 여기야, 여기!');await say('루미','나 이제 집에 가 보려고. 엄마한테 별등 켰다고 자랑해야 하거든!');await say('루미','...저기, 있잖아. 같이 갈래? 우리 엄마 빵 진짜 맛있어.');await say('하루','갈래.');await say('루미','0.1초 만에 대답했어! 빵 때문이지? 빵 때문이구나!');
@@ -90,7 +90,7 @@ async function momScene(){const F=G.S.flags;delete M.boss;P.dir=2;await say('루
  await say('','별 모양 빵이다.\n루미가 제일 좋아하는 빵이다.');G.S.items.bread=(G.S.items.bread||0)+3;await say('루미','......');await say('루미','하루. 나... 투명해진 거 아니지?');await say('하루','아니야. 여기 있어.');
  await fadeTo(1,30);F.momMet=1;await say('','마을 사람 누구도 루미를 기억하지 못했다.\n모두의 주머니에는 하나같이 까만 표가 들어 있었다.');await say('','"그믐 야시장. 가장 무거운 것 하나를 맡기면 소원 하나."');
  enterMap('moon',19,12,0);await fadeTo(0,30);await say('루미','야시장... 달이 없는 밤에만 열린대. 우물 속에서.');await say('루미','오늘이 그믐이야. 하루, 나 저기 가 봐야겠어.');save();}
-async function momTalk(){const F=G.S.flags;if(F.ch2end){await say('루미 엄마',pick(['하루도 밥 먹고 가! 아니, 자고 가! 아니, 그냥 여기 살아!','우리 딸 얘기 들었지? 별등을 두 개나 켰대요. 두 개나!','도리는 빵을 너무 빨리 먹어. 접시까지 먹을까 봐 걱정이야.']));sfx('heal');healAll();return;}
+async function momTalk(){const F=G.S.flags;if(F.ch2end){await say('루미 엄마',pick(F.ch3end?['어젯밤에 그이 얘기를 열두 개나 했어. 아직 천 개쯤 남았는데.','그이는 노래를 정말 못했거든. 루미도 닮았어. 정말 다행이지?','이제 별등은 졸린 사람부터 끄기로 했어. 어제는 도리가 이겼지.']:['하루도 밥 먹고 가! 아니, 자고 가! 아니, 그냥 여기 살아!','우리 딸 얘기 들었지? 별등을 두 개나 켰대요. 두 개나!','도리는 빵을 너무 빨리 먹어. 접시까지 먹을까 봐 걱정이야.']));sfx('heal');healAll();return;}
  if(F.momMet){await say('빵집 주인','아직 안 주무셨어요? 저도 잠이 안 와서요.\n뭘 기다리는 것 같은데... 뭘 기다리는지 모르겠네.');return;}return momScene();}
 async function granTalk(){await say('할머니',G.S.flags.ch2end?'아이고 루미야! 이 할미가 너를 잊다니, 꿀밤 한 대 맞아야지!':'소원을 빌었더니 가슴이 가벼워졌어. 그런데 말이다...\n가벼운 게 꼭 좋은 건 아니더구나.');}
 async function fisherTalk(){await say('낚시꾼',G.S.flags.ch2end?'물고기를 놓쳐도 괜찮아. 놓친 걸 기억하면 다음엔 잡거든.':'우물에 낚싯대를 넣어 봤지. 등불이 걸려 올라오더군.\n위에는 등불이 없는데 말이야.');}

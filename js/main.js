@@ -18,7 +18,7 @@ function titleDraw(){const q=g.createLinearGradient(0,0,0,480);q.addColorStop(0,
  actor('hero',3,(G.t/9|0)%4,250,370,4);actor('slime',2,(G.t/9|0)%4,400,372,4);
  text('별씨앗 이야기',320,160,{align:'center',size:48,color:'#ffe9b0'});drawOnline();}
 // 저장 칸은 세 개. 1번 칸은 예전부터 쓰던 저장이다
-const KEYS=['starseed_save_v2','starseed_save_v2_2','starseed_save_v2_3'],PLACE={village:'별마루 마을',forest:'달그림자 숲',ruins:'잊힌 마을',temple:'별지기 유적',lair:'쿵쿵이의 공터',pass:'안개 고갯길',moon:'달무리 마을',market:'그믐 야시장',vault:'기억 창고',loft:'등불 마루',under:'물 아래 마을',coast:'등대 가는 길',tower:'아빠의 등대'};
+const KEYS=['starseed_save_v2','starseed_save_v2_2','starseed_save_v2_3'],PLACE={village:'별마루 마을',forest:'달그림자 숲',ruins:'잊힌 마을',temple:'별지기 유적',lair:'쿵쿵이의 공터',pass:'안개 고갯길',moon:'달무리 마을',market:'그믐 야시장',vault:'기억 창고',loft:'등불 마루',under:'물 아래 마을',coast:'등대 가는 길',tower:'아빠의 등대',ferry:'안개 나루',sunny:'늘맑음 마을',studio:'없던 일 사진관',lake:'거울 호수',deep:'호수 바닥'};
 // 2장부터 시작: 1장을 마친 레벨 14
 async function ch2State(){const js=['warrior','mage','rogue'],i=await choose(js.map(k=>({label:JOBS[k].name,desc:JOBS[k].desc})),{x:190,y:236,w:260});if(i<0)return null;const j=js[i],W={warrior:'big',mage:'book',rogue:'katana'}[j],K={warrior:['bash','aid','quake','wall','rage'],mage:['aid','fire','ice','storm','meteor'],rogue:['bash','aid','flurry','shadow','thousand']}[j];
  return Object.assign(newState(),{lv:14,job:j,pts:8,gold:900,ranks:Object.fromEntries([['bash',1],...K.map(k=>[k,1])]),slots:K,items:{bread:5,stew:5,candy:3,ward:4,feather:2},gear:{cloak:1,charm:1},acc:['cloak','charm'],weps:[{id:'stick',q:50,enh:0},{id:'sword',q:60,enh:2},{id:W,q:75,enh:5}],wep:2,hp:999,lhp:999,flags:{intro:1,crafted:1,smith2:1,atkHint:1,dodgeHint:1,frog:'friend',metLumi:'friend',lumi:1,stone1:1,stone2:1,stone3:1,gate:1,tengu:'friend',boss:'friend',shade:'friend',tut:'friend',ending:1,w_village:1}});}
@@ -37,7 +37,7 @@ async function titleLoop(){bgm('title');let last=0;try{last=+localStorage.getIte
  try{localStorage.setItem('starseed_slot',n);}catch(e){}
  await script(async()=>{await fadeTo(1);G.S=S;healClamp();let x=S.px,y=S.py;setScene('world');enterMap(S.map,x,y,0);if(!freeAt(P.x,P.y)){S.flags.solo?enterMap('under',16,19,0):enterMap('village',12,12,0);}
   if(!S.flags.intro)await legendScene();await fadeTo(0);if(!S.flags.intro)await introScene();});}
-loadAll().then(async()=>{await pullSaves();try{const v=parseFloat(localStorage.getItem('starseed_vol'));if(!isNaN(v))G.vol=v;}catch(e){}setScene('title');titleLoop();requestAnimationFrame(loop);})
+loadAll().then(async()=>{makeMiru();await pullSaves();try{const v=parseFloat(localStorage.getItem('starseed_vol'));if(!isNaN(v))G.vol=v;}catch(e){}setScene('title');titleLoop();requestAnimationFrame(loop);})
  .catch(e=>{g.fillStyle='#fff';g.font='20px sans-serif';g.fillText('불러오기 실패: '+e.message,20,40);});
 // 테스트용: 멈춘 채로 원하는 만큼 빨리 돌리기
 G.step=async(n=1)=>{for(let i=0;i<n;i++){tick();await null;await null;await null;await null;}};

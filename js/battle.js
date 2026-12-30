@@ -17,7 +17,7 @@ function gain(k){const S=G.S;S.gear[k]=1;if(S.acc.length<ACC_SLOTS&&!S.acc.inclu
 function stats(k){const S=G.S,l=S.lv-1,c=Math.max(0,...S.acc.map(a=>GEAR[a].def||0)),H=worn('coat')?1.2:1,cr=worn('bell')?GEAR.bell.crit:0;
  if(k==='hero'){const j=JOBS[S.job],w=curWep(),W=WEAPONS[w.id];return{hp:Math.round((50+l*10)*j.hp*H),atk:(10+l*2.2)*j.atk+wepAtk(w),mag:(9+l*2.1)*j.mag+wepMag(w),def:2+l*.9+j.def+c,crit:(j.crit||.06)+(W.crit||0)+cr};}
  if(k==='dori')return{hp:Math.round((70+l*15)*H),atk:10+l*2.1,mag:5+l,def:6+l*1.35+c,crit:.05+cr};
- const b=worn('brooch')?8:0,F=S.flags;return{hp:Math.round((44+l*8)*H*(F.solo?LUMI3.hp:1)),atk:8+l*1.8+b,mag:(12+l*2.5+b+(F.staff?LUMI3.staff:0))*(F.starlit?LUMI3.awake:1),def:1+l*.8+c,crit:.05+cr};}
+ const b=worn('brooch')?8:0,F=S.flags;return{hp:Math.round((44+l*8)*H*(F.solo?LUMI3.hp:1)),atk:8+l*1.8+b,mag:(12+l*2.5+b+(F.staff?LUMI3.staff+(F.brokestaff?45:0):0))*(F.starlit?LUMI3.awake:1),def:1+l*.8+c,crit:.05+cr};}
 function healAll(){for(const k in HPK)G.S[HPK[k]]=stats(k).hp;}
 function healClamp(){for(const k in HPK)G.S[HPK[k]]=Math.min(G.S[HPK[k]],stats(k).hp);}
 const AWK_UP=1.3,STORM=[0,12,20]; // 각성 배율, 달빛 난사 1200%와 최종 각성 2000% (강화와 직업에 상관없이 고정)
@@ -62,9 +62,9 @@ async function startBattle(ids,o={}){const S=G.S,back=BGM.name;
 async function runBattle(ids){const S=G.S;G.lastSpared=false;
  const cs=crew(),PX=cs.length>2?[92,30,78]:[70,40],PY=cs.length>2?[26,122,222]:cs.length<2?[125]:[70,180];
  const mk=(k,i)=>({k,name:NAME[k],hp:Math.max(1,S[HPK[k]]),st:stats(k),x:PX[i],y:PY[i],pose:'idle',t:0,shake:0});
- B={party:cs.map(mk),opt:{},foes:[],hits:0,lampT:0,echo:0,saves:worn('lantern')?GEAR.lantern.save:0,tp:worn('charm')?20:0,turn:0,fx:[],pops:[],bullets:[],mode:'menu',info:'',buff:{},dim:0,menu:null,cur:null,tgt:null,took:{}};
+ B={party:cs.map(mk),opt:{},foes:[],hits:0,lampT:0,echo:0,saves:worn('lantern')?GEAR.lantern.save:0,tp:worn('whistle')?GEAR.whistle.tp:worn('charm')?20:0,turn:0,fx:[],pops:[],bullets:[],mode:'menu',info:'',buff:{},dim:0,menu:null,cur:null,tgt:null,took:{}};
  ids.forEach((id,i)=>{let e=ENEMIES[id];if(e.scale||e.help){const n=e.scale?Math.max(0,S.lv-e.scale):0,z=easeFor(id);e={...e,hp:Math.round(e.hp*(1+n*.07)*(G.rematch?(e.re||[1.2])[0]:1)*(id==='scare'&&S.flags.dori?1.3:1)*z[2]),atk:Math.round(e.atk*(1+n*.03)*(G.rematch?(e.re||[0,1.45])[1]:1)*z[1]),ease:z[1],exp:G.rematch?200:e.exp,gold:G.rematch?0:e.gold};}B.foes.push({id,e,name:e.name+(ids.filter(q=>q===id).length>1?' '+'가나다'[ids.slice(0,i).filter(q=>q===id).length]:''),hp:e.hp,max:e.hp,mercy:0,poison:0,x:e.boss&&ids.length<2?505:ids.length>2?[450,550,470][i]:ids.length>1?(i?540:455):505,y:e.boss&&ids.length<2?(e.sheet?295:235):ids.length>2?[135,205,290][i]:ids.length>1?(i?265:165):220,used:{},mood:-1,shake:0,alpha:1,say:''});});
- setScene('battle');bgm({frog:'lumi',lumi:'lumi',tengu:'boss',boss:'boss',shade:'final',scare:'hidden1',scale:'boss',dori:'lumi',ink:'boss',mung:'boss',gmung:'final2',gacha:'kkwang1',mharu:'mirror',jjaeng:'sunny'}[ids[0]]||'battle');G.fade=1;fadeTo(0,14);
+ setScene('battle');bgm({frog:'lumi',lumi:'lumi',tengu:'boss',boss:'boss',shade:'final',scare:'hidden1',scale:'boss',dori:'lumi',ink:'boss',mung:'boss',gmung:'final2',gacha:'kkwang1',mharu:'mirror',jjaeng:'sunny',grinb:'boss',cam:'boss',rainy:'rainy',miru:'final'}[ids[0]]||'battle');G.fade=1;fadeTo(0,14);
  const nm=B.foes.map(f=>f.e.name);{const last=nm[nm.length-1],j=(last.charCodeAt(last.length-1)-44032)%28?'이':'가';await note((ids.length>1&&new Set(nm).size===1?nm[0]+' 무리가':[...new Set(nm)].join(', ')+j)+' 나타났다!');}
  {const L={scare:EASE,gacha:EASE2}[ids[0]],z=L&&L.find(q=>q[0]===S.flags[tryKey(ids[0])]);if(z)await note(`${ENEMIES[ids[0]].name}: "${z[3]}"`);}
  while(true){B.turn++;B.buff={};for(const f of B.foes)f.lastAct=null; // '연달아'는 같은 턴 안에서만 따진다
