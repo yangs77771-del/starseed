@@ -21,3 +21,5 @@
 접속자 수는 EMQX의 무료 공개 MQTT 서버(broker.emqx.io)를 쓴다. 무작위 글자 8개, 게임 별명, 레벨, 게임 속 장소만 보낸다.
 
 3장 앞부분과 장마의 몬스터, 마을 사람, 노래(ferry, cheer, photo, rainy, rainbow)는 Ninja Adventure 팩이다. 방글이, 찰칵이, 우산검, 무지개 검은 `tools/prepare_ch3b.py`로 직접 그리거나 고쳤고, 장마(푸른 용)는 팩의 조각을 이어 붙였다. 사진 속 그림과 노 젓기 화면은 코드로 그린다.
+
+학교와 4장의 몬스터, 마을 사람, 노래(school, snow, snowtown, icecave, palace, clock, starfield, icelake, queen, itl, itlast)는 Ninja Adventure 팩이고, 일부는 색을 바꿨다. 데굴이, 똑딱이, 깜빡별, 눈의 여왕, 이틀의 얼굴은 `tools/prepare_ch4.py`로 직접 그리거나 고쳤다. 학교 교실과 퍼즐 화면은 코드로 직접 그린다.

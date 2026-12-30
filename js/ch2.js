@@ -95,7 +95,7 @@ async function momTalk(){const F=G.S.flags;if(F.ch2end){await say('루미 엄마
 async function granTalk(){await say('할머니',G.S.flags.ch2end?'아이고 루미야! 이 할미가 너를 잊다니, 꿀밤 한 대 맞아야지!':'소원을 빌었더니 가슴이 가벼워졌어. 그런데 말이다...\n가벼운 게 꼭 좋은 건 아니더구나.');}
 async function fisherTalk(){await say('낚시꾼',G.S.flags.ch2end?'물고기를 놓쳐도 괜찮아. 놓친 걸 기억하면 다음엔 잡거든.':'우물에 낚싯대를 넣어 봤지. 등불이 걸려 올라오더군.\n위에는 등불이 없는데 말이야.');}
 async function bardTalk(){await say('악사',G.S.flags.ch2end?'새 노래야. 제목은 "늦었지만 다녀왔습니다".':'노래 한 곡이 통째로 기억 안 나. 누가 좋아하던 노래였는데...\n누구였지?');}
-async function wellTalk(){const F=G.S.flags;if(!F.momMet)return say('','깊은 우물이다. 하늘이 비쳐 보인다.');if(!F.wellSeen){F.wellSeen=1;await say('','우물에 비친 하늘에만 등불이 켜져 있다.\n멀리서 북소리와 웃음소리가 들린다.');}
+async function wellTalk(){const F=G.S.flags;if(!F.momMet)return say('','깊은 우물이다. 하늘이 비쳐 보인다.');if(!F.wellSeen){F.wellSeen=1;await say('','우물에 비친 하늘에만 등불이 켜져 있다.\n멀리서 북소리와 웃음소리가 들린다.');await say('루미','어라? 나만 비치네. 하루, 좀 더 이쪽으로 와 봐.');await say('하루','...와 있는데.');await say('루미','에이, 각도 탓인가?');}
  const c=await choose([{label:'아직'},{label:'우물로 뛰어든다'}],{x:200,y:200,w:290});if(c!==1)return;if(!F.scale){await say('루미','하나, 둘, 셋 하면 뛰는 거야. 하나, 둘...');await say('하루','셋.');await say('루미','아직 둘이었잖아아아아!');}
  sfx('whoosh',.7);await fadeTo(1);enterMap('market',5,21,0);await fadeTo(0);if(!F.marketIn){F.marketIn=1;await say('루미','우와... 우물 속에 시장이 통째로 있어!');await say('루미','...좋아하면 안 되는데. 꼬치 냄새 좋다.');save();}}
 async function climbTalk(){const c=await choose([{label:'그만두기'},{label:'우물 위로 올라간다'}],{x:200,y:200,w:320});if(c!==1)return;sfx('whoosh');await fadeTo(1);enterMap('moon',14,16,0);await fadeTo(0);}
@@ -103,7 +103,7 @@ async function climbTalk(){const c=await choose([{label:'그만두기'},{label:'
 const MEMO={frog:['꿀꺽이의 노래','개구리랑 노래하던 기억. 이상하게 웃음이 난다.'],name:['처음 만든 무기의 이름','첫 무기에 붙인 이름. 손이 먼저 기억한다.'],elder:['촌장님 얼굴','늘 문 앞에서 기다려 주던 얼굴.']};
 async function scaleScene(){const F=G.S.flags,S=G.S;await say('저울이','정지. 입장료는 기억 하나입니다.\n가벼운 것도 괜찮습니다. 가벼운 기억은 없습니다만.');await say('루미','기억을 내라고?! 그런 게 어딨어!');await say('저울이','여기 있습니다. 먼저, 진심인지 달아 보겠습니다.\n거짓은 0.1그램도 통과할 수 없습니다.');
  if(await startBattle(['scale'])!=='win')return;F.scale=who();delete M.boss;await say('저울이',F.scale==='friend'?'측정 완료. 두 분의 진심... 접시가 모자랍니다.\n그리고 제 무게도 재 주셨습니다. 처음입니다.':'측정 완료... 힘도 진심의 일종으로 인정합니다. 아야.');
- await say('저울이','그래도 입장료는 규칙입니다.\n맡긴 기억은 나갈 때 찾을 수 있습니다. 찾으러 온다면요.');const ks=Object.keys(MEMO);const i=await choose(ks.map(k=>({label:MEMO[k][0],desc:MEMO[k][1]})),{x:170,y:150,w:330,cancel:false});F.memo=ks[i];if(F.memo==='name'){const w=S.weps[1]||S.weps[0];w.memo=1;}
+ await say('저울이','...이상하군요. 두 분을 달았는데, 눈금은 한 분 무게입니다.\n접시가 고장 났나 봅니다. 천 년 만에요.');await say('저울이','그래도 입장료는 규칙입니다.\n맡긴 기억은 나갈 때 찾을 수 있습니다. 찾으러 온다면요.');const ks=Object.keys(MEMO);const i=await choose(ks.map(k=>({label:MEMO[k][0],desc:MEMO[k][1]})),{x:170,y:150,w:330,cancel:false});F.memo=ks[i];if(F.memo==='name'){const w=S.weps[1]||S.weps[0];w.memo=1;}
  sfx('spirit',.7);G.flash=1;await wait(40);await say('','머릿속에서 무언가가 살짝 빠져나갔다.\n...뭐였더라?');await say('루미','하루, 괜찮아? 뭐 맡겼어?');await say('하루',{frog:'글쎄. ...근데 개구리가 노래를 해?',name:'글쎄. ...내 첫 무기, 이름이 뭐였지?',elder:'글쎄. ...마을에 그, 수염 난 분 있잖아. 누구더라?'}[F.memo]);await say('루미','......빨리 끝내고 찾으러 오자. 꼭.');enterMap('market',8,13,3);save();}
 // ── 4. 도둑 도리 ──
 async function theftScene(){const F=G.S.flags;delete M.boss;await say('루미','꼬치 하나만 먹고 가면 안 돼? 딱 하나만... 어?');sfx('whoosh');G.flash=.6;M.npcs.push({img:'dori',x:24,y:13,dir:2});await wait(24);await say('가면 쓴 아이','와, 이 무기 진짜 좋다! 잠깐만 빌릴게!');await say('하루','...내 무기.');await say('가면 쓴 아이','안녕~!');
@@ -126,7 +126,7 @@ async function shelfTalk(n){const F=G.S.flags;if(F['put'+n])return say('',SHELF[
 async function inkScene(){const F=G.S.flags;await say('먹물이','선반을 맞춘 게 너희야? 천 년 만에 처음이네.');await say('먹물이','찾으러 왔다고? 맡긴 사람은 맡긴 것도 잊어. 그래서 아무도 안 와.\n그러니까 이름은 지워 두는 게 편해. 너희 것도.');await say('도리','저 아저씨 먹물 쏜다! 글자 안 보여도 순서만 기억해!');
  if(await startBattle(['ink'])!=='win')return;F.ink=who();delete M.boss;bgm('vault');await say('먹물이',F.ink==='friend'?'하루, 루미, 도리... 이런. 지우려다 외워 버렸네.':'손이 여덟 개인데도 졌네... 그래. 가져가. 찾으러 온 사람이 이긴 거야.');
  if(F.ink==='friend'){M.npcs=[{sheet:'ink',x:16,y:3,big:true,run:()=>say('먹물이','저 병들... 천천히 봐. 무거우니까.')}];paint(M,'block',15,3,2,1);}
- await say('먹물이','달무리 마을 거라면... 저기, 맨 위 선반이야. 전부 같은 날 들어왔어.');bgm('sad');await fadeTo(.8,30);await say('','선반 가득 병이 놓여 있다. 이름표마다 "달무리 마을".\n손을 대자, 병마다 같은 이야기가 들린다.');
+ await say('먹물이','그런데 하루... 하루라. 장부에 그 이름이 벌써 하나 있던데.\n글씨까지 똑같아. 전에도 왔었나?');await say('하루','...처음이야.');await say('먹물이','달무리 마을 거라면... 저기, 맨 위 선반이야. 전부 같은 날 들어왔어.');bgm('sad');await fadeTo(.8,30);await say('','선반 가득 병이 놓여 있다. 이름표마다 "달무리 마을".\n손을 대자, 병마다 같은 이야기가 들린다.');
  await say('빵집 주인','우리 딸이 별을 찾겠다고 혼자 나갔어요.\n소원이요? 그 애가 무사히 돌아오게 해 주세요.');await say('저울이','값은 가장 무거운 것 하나입니다.');await say('빵집 주인','...그럼, 그 애 기억이겠네요.');await wait(40);await say('빵집 주인','괜찮아요. 돌아오기만 하면 돼요.');
  await say('할머니','루미가 무사하게 해 주시우.');await say('낚시꾼','그 꼬마, 다치지만 않게 해 줘.');await say('악사','루미가 길을 잃지 않게.');await say('','마을 사람 전부가 같은 소원을 빌었다.\n그래서 전부, 루미를 잊었다.');await fadeTo(0,30);
  await say('루미','......');await wait(40);await say('루미','나, 혼자서 잘 온 줄 알았는데.');await wait(30);await say('하루','...찾으러 가자.');await say('루미','...응. 돌려받을 거야. 전부 다.');await say('도리','(...좋겠다. 저렇게 많은 사람이.)');bgm('vault');await say('','북쪽 계단이 등불 마루로 이어진다.');save();}
@@ -149,7 +149,7 @@ async function ch2Ending(){const F=G.S.flags,S=G.S;await fadeTo(1,40);enterMap('
  await layer({t:0,update(){this.t++;if(this.t>120&&hit.ok)this.close();},draw(){g.fillStyle='#000';g.fillRect(0,0,640,480);g.globalAlpha=clamp((this.t-30)/50,0,1);text('"하루"',320,200,{align:'center',size:48,color:'#d8323a'});g.globalAlpha=1;}});
  if(F.scare||F.gacha)await say('루미',F.gacha?'너랑 똑같이 생긴, 안 웃는 애... 꽝이가 말했던 그 애야?':'허수가 말했던... 너랑 똑같이 생긴, 안 웃는 애...?');
  await layer({t:0,update(){this.t++;if(this.t>90&&hit.ok)this.close();},draw(){g.fillStyle='#08061a';g.fillRect(0,0,640,480);for(let i=0;i<14;i++){const x=60+i*41,y=110+Math.sin(G.t/30+i)*10+(i%3)*22;glow(x,y,22,'255,160,80',.5);}text('그믐 야시장',320,190,{align:'center',size:48,color:'#ffb347'});text('2장 끝',320,254,{align:'center'});text(`레벨 ${S.lv}   싸워 이긴 몬스터 ${S.kills}   친구 ${S.friends}`,320,310,{align:'center',small:1});if(!F.gacha)text('야시장 뒷골목에서 이상한 소리가 난다...',320,344,{align:'center',small:1,color:'#ff8ae0'});if(this.t>90)text('확인 키를 누르면 계속 돌아다닐 수 있어요',320,410,{align:'center',small:1,color:'#a9a6c4'});}});
- enterMap('moon',19,12,1);healAll();save();await fadeTo(0,30);}
+ await fadeTo(1,30);await interlude(2);enterMap('moon',19,12,1);healAll();save();await fadeTo(0,30);if(!F.star2){F.star2=1;await say('루미','하루! 우리 마을 별씨앗에도 글씨가 있어! 이거 봐!');await paper('"나를 잊지 말아 줘."','같은 종이. 같은 연필. 같은 글씨.');await say('루미','...별등 마을마다 하나씩 있는 거야? 누가 쓴 거지?');await say('하루','......');save();}}
 // ── 야시장 놀거리 ──
 const pay=n=>{const S=G.S;if(S.gold<n)return false;S.gold-=n;sfx('coin');return true;};
 const giveItem=async(k,n)=>{G.S.items[k]=(G.S.items[k]||0)+n;sfx('secret');await say('',`${ITEMS[k].name} ${n}개를 얻었다!`);};

@@ -121,7 +121,8 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
   g.drawImage(fl,M.floor[0]*16,M.floor[1]*16,16,16,dx,dy,TS,TS);
   if(M.path[i]){const t=autotile(PATH_TILES,at('path'),x,y);g.drawImage(fl,(t[0]+sh)*16,(t[1]+(M.pathShiftY||0))*16,16,16,dx,dy,TS,TS);}
   else if(M.water[i]){const t=autotile(WATER_TILES,at('water'),x,y);g.drawImage(wa,t[0]*16,t[1]*16,16,16,dx,dy,TS,TS);}
-  else if((x*7+y*13)%11===0)g.drawImage(fl,(M.floor[0]+1+(x+y)%4)*16,M.floor[1]*16,16,16,dx,dy,TS,TS);}
+  else if((x*7+y*13)%11===0&&!M.plain)g.drawImage(fl,(M.floor[0]+1+(x+y)%4)*16,M.floor[1]*16,16,16,dx,dy,TS,TS);}
+ if(M.ground)M.ground(cx,cy);
  for(const[x,y]of M.pools||[])drawPool(x*TS-cx,y*TS-cy);
  const L=[];
  for(const o of M.objs){if(o.n==='gachaoff'){const x=o.x*TS-cx+48,y=o.y*TS-cy;L.push([o.b,()=>{const i=IMG.gachaoff,s=2.2,on=tickets()===3&&!G.S.flags.gacha;if(on)glow(x,y+80,60+Math.sin(G.t/14)*12,'255,138,224');g.drawImage(i,x-i.width*s/2,y+144-i.height*s,i.width*s,i.height*s);}]);continue;}const q=OBJ[o.n],dx=o.x*TS-cx,dy=o.y*TS-cy;if(dx>640||dy>480||dx+q[3]*TS<0||dy+q[4]*TS<0)continue;
@@ -193,7 +194,7 @@ async function legendScene(){G.fade=1;await layer({t:0,p:0,update(){this.t++;if(
    // 달을 둘러싼 다섯 개의 작은 빛
    if(p>0)for(let i=0;i<5;i++){const k=p===1?clamp((this.t-i*9)/16,0,1):1,q=-1.571+(i-2)*.6,x=X+Math.cos(q)*122,y=Y+18+Math.sin(q)*122;if(k<=0)continue;glow(x,y,20*k,ECB[i][0],.8);star(x,y,6*k+Math.sin(G.t/9+i),`rgb(${ECB[i][0]})`);}
    g.globalAlpha=a;LEGEND[p].split('\n').forEach((q,i)=>text(q,320,318+i*36,{align:'center',color:p===4?'#ffc9b0':'#e8e4f8'}));g.globalAlpha=1;if(this.t>50)text('확인: 다음   취소: 건너뛰기',320,440,{small:1,align:'center',color:'#77748a'});}});G.S.flags.legend=1;G.fade=1;}
-async function introScene(){const S=G.S;await wait(40);await say('촌장','오, 하루! 큰일이다. 간밤에 별등의 별씨앗이 사라졌단다!');await say('촌장','별등이 꺼지면 숲의 몬스터들도 점점 사나워질 게야. 남은 어른은 나 같은 노인뿐이고...');
+async function introScene(){const S=G.S;await wait(40);await say('촌장','오, 하루! 큰일이다. 간밤에 별등의 별씨앗이 사라졌단다!');await say('촌장','네가 이 마을에 온 것도 저 별등 아래였지.\n그날 밤처럼 깜깜하구나.');await say('촌장','별등이 꺼지면 숲의 몬스터들도 점점 사나워질 게야. 남은 어른은 나 같은 노인뿐이고...');
  await say('하루','...제가 찾아올게요.');await say('촌장','고맙구나. 혼자 보내서 미안하다. 이 나뭇가지라도... 아니, 대장장이에게 꼭 들르거라.');S.gold+=40;S.mats.jelly=(S.mats.jelly||0)+2;sfx('coin');
  await say('','40골드와 말랑 젤리 2개를 받았다!\n마을 남쪽 대장장이에게 가면 "낡은 검"을 만들 수 있다.');S.flags.intro=1;save();
  await say('스승','잠깐, 하루야! 숲에 가기 전에 도장에 들러 몸부터 풀고 가거라. 싸우는 법을 알려 주마.');const c=await choose([{label:'배운다'},{label:'건너뛴다',desc:'도장 앞 연습 더미에게 언제든 배울 수 있다.'}],{x:170,y:180,w:300,cancel:false});if(c===1)return say('스승','허허, 급하구나. 생각나면 도장 앞 더미를 찾아오거라.');
@@ -212,13 +213,13 @@ async function frogScene(){const F=G.S.flags;await say('꿀꺽이','개굴! 멈�
  if(await startBattle(['frog'])!=='win')return;F.frog=who();delete M.boss;
  if(F.frog==='friend'){await say('꿀꺽이','개굴개굴! 이렇게 즐거운 건 오랜만이다굴!');M.npcs.push({sheet:'frog',x:33,y:4,big:true,run:()=>G.S.flags.memo==='frog'&&!G.S.flags.ch2end?say('하루','우와, 말하는 개구리다! ...왜 울상이지?'):say('꿀꺽이','개굴! 친구는 언제든 통과다굴!')});paint(M,'block',32,4,2,1);}else await say('꿀꺽이','아야야... 졌다굴. 지나가라굴...');
  await say('꿀꺽이','아 참, 북쪽 잊힌 마을에 이상한 여자애가 있다굴. 별 얘기만 하면 눈이 무섭게 변한다굴. 조심하라굴!');save();}
-async function lumiScene(){const F=G.S.flags,S=G.S;P.dir=1;G.shake=6;sfx('magic');bgm('ruins');M.boss.dir=0;await say('???','거기 멈춰!!');await say('하루','...?');await say('???','별빛 냄새... 너한테서 별빛 냄새가 나. 네가 별씨앗을 훔친 도둑이지!');
+async function lumiScene(){const F=G.S.flags,S=G.S;P.dir=1;G.shake=6;sfx('magic');bgm('ruins');M.boss.dir=0;await say('???','거기 멈춰!!');await say('하루','...?');await say('???','그 얼굴... 틀림없어. 우리 마을 별등 앞에 서 있던 애!\n네가 별씨앗을 훔친 도둑이지!');
  await say('하루','아니야, 나는...');await say('???','변명은 싸우면서 들을게!');G.flash=1;await wait(20);
  const r=await startBattle(['lumi'],{canLose:1});F.metLumi=r==='win'?who():'lose';
  if(r==='lose'){healAll();S.hp=Math.ceil(S.hp/2);await say('???','이겼다! 자, 별씨앗을 내놔! ...어?');await say('???','주머니에 빵 부스러기랑... "별씨앗을 꼭 찾아올 것" 쪽지...?');await say('???','호, 혹시... 도둑이 아니라... 너도 찾고 있던 거야...?');await say('???','으아아 미안해! 지금 바로 치료해 줄게!');}
  else if(F.metLumi==='friend'){await say('???','...정말이구나. 너희 마을 별등도 꺼진 거야.');await say('???','내 말도 안 듣고 덤볐는데, 끝까지 얘기해 줬네. ...미안해.');}
  else{await say('???','윽... 졌어... 별씨앗은 이제...');await say('하루','나도 찾고 있어. 우리 마을 별씨앗을.');await say('???','뭐...? 그럼 내가 지금 엉뚱한 사람을... 으아아 미안해!');}
- healAll();sfx('heal');await say('루미','나는 루미. 산 너머 마을에서 왔어. 우리 마을 별등도 똑같이 꺼졌거든.');await say('루미','발자국은 북쪽 별지기 유적으로 이어져. 그런데 혼자서는 도저히 못 들어가겠더라.');await say('하루','같이 가자.');await say('루미','...응! 치유 마법이라면 자신 있어. 이번엔 네 편에서 싸울게!');
+ healAll();sfx('heal');await say('루미','나는 루미. 산 너머 마을에서 왔어. 우리 마을 별등도 똑같이 꺼졌거든.');await say('루미','발자국은 북쪽 별지기 유적으로 이어져. 그런데 혼자서는 도저히 못 들어가겠더라.');await say('루미','...근데 이상해. 그날 밤에 본 애, 진짜 너랑 똑같았거든.\n다른 건 하나. 걔는 안 웃었어. 너는 웃네.');await say('하루','...나, 웃고 있어?');await say('루미','응. 아까부터 계속.');await say('하루','같이 가자.');await say('루미','...응! 치유 마법이라면 자신 있어. 이번엔 네 편에서 싸울게!');
  F.lumi=1;delete M.boss;P.trail=P.trail.map(()=>[P.x,P.y,0]);healAll();sfx('power');await say('','루미가 동료가 되었다!\n이제 전투에서 두 사람이 함께 행동한다.');save();}
 async function tenguScene(){const F=G.S.flags;await say('붉은날개','천 년 만의 손님이로구나. 나는 바람지기 붉은날개. 별이 지나간 길을 지키는 자다.');await say('루미','별씨앗을 삼킨 커다란 발자국이 이리로 지나갔죠? 저희를 보내 주세요!');await say('붉은날개','그 덩치는 배에서 빛을 뿜으며 울고 있었다. 하지만 너희에게 별을 마주할 자격이 있는지, 내가 보겠다!');
  if(await startBattle(['tengu'])!=='win')return;F.tengu=who();delete M.boss;bgm('temple');
@@ -226,7 +227,7 @@ async function tenguScene(){const F=G.S.flags;await say('붉은날개','천 년 
  await say('붉은날개','명심해라. 별씨앗은 물건이 아니다. 오래 혼자 빛난 별은... 외로움도 깊은 법이지.');save();}
 async function bossScene(){const S=G.S;await say('쿵쿵이','크르르... 누구냐... 쿵쿵이는 지금... 엄청 졸리고... 엄청 화났다...',{top:1});await say('루미','저 배 좀 봐! 반짝거려. 정말로 별씨앗을 삼켰나 봐!',{top:1});await say('쿵쿵이','너무 밝아서... 잠을... 못 자겠다고오오!!',{top:1});
  G.shake=10;sfx('impact');await wait(30);if(await startBattle(['boss'])!=='win')return;S.flags.boss=who();bgm(null);
- await say('쿵쿵이',S.flags.boss==='friend'?'너희 덕분에... 마음이 편해졌어... 배도... 끄어어억...!':'끄으윽... 배가... 끄어어억...!');sfx('secret');G.flash=1;await say('','쿵쿵이의 입에서 별씨앗이 튀어나왔다!');
+ await say('쿵쿵이',S.flags.boss==='friend'?'너희 덕분에... 마음이 편해졌어... 배도... 끄어어억...!':'끄으윽... 배가... 끄어어억...!');sfx('secret');G.flash=1;await say('','쿵쿵이의 입에서 별씨앗이 튀어나왔다!');await say('쿵쿵이','...어떤 애가 줬어. 삼키면 별이 푹 잘 수 있다고.\n그 애... 주면서 울고 있었어...',{top:1});
  if(S.flags.boss==='friend'){M.npcs=[{sheet:'boss',x:10,y:5,big:true,run:()=>say('쿵쿵이','쿨쿨...')}];paint(M,'block',9,5,2,1);}
  M.boss={id:'shade',x:10,y:8,zone:[3,9,14,3],run:shadeScene,hide:1};await say('루미','해냈어! ...어? 잠깐. 별씨앗이 왜 까맣게...');save();P.y=Math.max(P.y,10*TS);M.boss.hide=0;G.shake=16;sfx('spirit',.6);await wait(50);await shadeScene();}
 // ── 1장 히든 보스: 허수 ──
@@ -248,10 +249,10 @@ async function scareTalk(){const F=G.S.flags;if(F.scare)return say('','빈 막�
 async function scareChat(){await say('허수',pick(['백만하나... 아, 미안. 버릇이라서.','오늘은 연습 쉬는 날! 천 년 만의 첫 휴가야.','같은 기술만 쓰면 다 외워 버린다? 이것저것 섞어 써!','빵 냄새 나는데? 내 앞에서 꺼내면 내 거야!','그 옷 잘 어울린다! 나보다는 덜 어울리지만.']));
  const c=await choose([{label:'그만두기'},{label:'한 판 더!',desc:'연습 시합. 이기면 경험치를 얻고, 져도 잃는 것이 없다.'}],{x:330,y:150,w:290});if(c!==1)return;await say('허수','진짜? 그 옷 입은 너라면 봐줄 필요 없겠다! 진심으로 간다!');
  const r=await rematch('scare');await say('허수',r==='win'?'으아, 졌다! 근데 왜 이렇게 신나지?':'히히, 내 턴이 좀 셌지? 또 하자!');}
-async function shadeScene(){const S=G.S,F=S.flags;await say('별그림자','...왜... 아무도... 묻지 않았어...');await say('별그림자','매일 밤 빛났는데... 아무도... 나를 올려다보지 않았어...!');await say('루미','하루... 저건 별씨앗의 외로움이야. 산 너머 별등도, 이것 때문에...!');await say('하루','...가자. 마지막이야.');healAll();sfx('heal');
+async function shadeScene(){const S=G.S,F=S.flags;await say('별그림자','...재워... 준다고 했잖아... 왜... 또 깨웠어...');await say('별그림자','...왜... 아무도... 묻지 않았어...');await say('별그림자','매일 밤 빛났는데... 아무도... 나를 올려다보지 않았어...!');await say('루미','하루... 저건 별씨앗의 외로움이야. 산 너머 별등도, 이것 때문에...!');await say('하루','...가자. 마지막이야.');healAll();sfx('heal');
  if(await startBattle(['shade'])!=='win')return;F.shade=who();delete M.boss;bgm('forest');G.flash=1.2;
  if(F.shade==='friend'){await say('별그림자','...따뜻해... 나를... 불러 줬어...');await say('별그림자','이제... 다시... 빛나도 될까...?');await say('하루','응. 매일 올려다볼게.');}else{await say('별그림자','...아... 어둠이... 걷혀...');await say('루미','그림자가 사라졌어. 별씨앗이 다시 맑아졌어.');}
  sfx('secret');await say('','맑게 빛나는 별씨앗을 되찾았다!\n별조각도 하나 손에 남았다.');await say('루미','마을로 돌아가자, 하루. 석상을 만지면 금방 갈 수 있어!');save();}
-async function endingScene(){const S=G.S;await say('촌장','오오, 그건...! 별씨앗이구나!');await say('하루','제자리에 돌려놓을게요.');await fadeTo(1,30);S.flags.ending=1;bgm('ending');G.flash=1;sfx('secret');await fadeTo(0,40);
+async function endingScene(){const S=G.S;await say('촌장','오오, 그건...! 별씨앗이구나!');await say('하루','제자리에 돌려놓을게요.');await say('','별씨앗을 등에 넣으려는데, 겉면에 접힌 자국이 보인다.');await paper('"내일은 누가 말 걸어 주면 좋겠다."','종이처럼 접힌 별. 안쪽에 누가 연필로 적어 두었다.');await say('루미','글씨다! 별에 누가 이런 걸 썼지?');await say('하루','......내 글씨랑, 똑같아.');await fadeTo(1,30);S.flags.ending=1;bgm('ending');G.flash=1;sfx('secret');await fadeTo(0,40);
  await say('','별등에 다시 불이 켜졌다.\n마을에 따뜻한 빛이 가득 찬다.');await say('루미',['frog','tengu','boss','shade'].filter(k=>S.flags[k]==='friend').length>=3?'봐, 다들 저 빛을 보고 있어. 꿀꺽이도, 붉은날개도, 쿵쿵이도... 이제 별은 외롭지 않을 거야.':S.flags.shade==='friend'?'별씨앗이 웃는 것 같지 않아? 이제 외롭지 않을 거야.':'빛은 돌아왔는데... 다음엔 조금 더 얘기를 들어 줄 수 있을까?');
- await say('루미','우리 마을 별등도 저 빛을 보고 다시 켜졌대! 참, 처음에 도둑이라고 한 거... 아직도 미안해.');save();await layer({t:0,update(){this.t++;if(this.t>90&&hit.ok)this.close();},draw(){g.fillStyle=`rgba(8,6,20,${Math.min(.9,this.t/60)})`;g.fillRect(0,0,640,480);if(this.t<50)return;star(320,120+Math.sin(G.t/25)*6,40,'#ffe27a');text('별씨앗 이야기',320,190,{align:'center',size:48,color:'#ffe27a'});text('1장 끝',320,254,{align:'center'});text(`싸워 이긴 몬스터 ${S.kills}   친구가 된 몬스터 ${S.friends}`,320,310,{align:'center',small:1});text('서쪽 고갯길에서 2장이 시작됩니다!',320,344,{align:'center',small:1});if(this.t>90)text('확인 키를 누르면 계속 돌아다닐 수 있어요',320,410,{align:'center',small:1,color:'#a9a6c4'});}});bgm('village');}
+ await say('루미','우리 마을 별등도 저 빛을 보고 다시 켜졌대! 참, 처음에 도둑이라고 한 거... 아직도 미안해.');save();await layer({t:0,update(){this.t++;if(this.t>90&&hit.ok)this.close();},draw(){g.fillStyle=`rgba(8,6,20,${Math.min(.9,this.t/60)})`;g.fillRect(0,0,640,480);if(this.t<50)return;star(320,120+Math.sin(G.t/25)*6,40,'#ffe27a');text('별씨앗 이야기',320,190,{align:'center',size:48,color:'#ffe27a'});text('1장 끝',320,254,{align:'center'});text(`싸워 이긴 몬스터 ${S.kills}   친구가 된 몬스터 ${S.friends}`,320,310,{align:'center',small:1});text('서쪽 고갯길에서 2장이 시작됩니다!',320,344,{align:'center',small:1});if(this.t>90)text('확인 키를 누르면 계속 돌아다닐 수 있어요',320,410,{align:'center',small:1,color:'#a9a6c4'});}});await fadeTo(1,30);await interlude(1);await fadeTo(0,30);bgm('village');}
