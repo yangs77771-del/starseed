@@ -9,7 +9,7 @@ const wepAtk=w=>WEAPONS[w.id].atk*wepMul(w),wepMag=w=>WEAPONS[w.id].mag*wepMul(w
 const NAME={hero:'하루',lumi:'루미',dori:'도리'},HPK={hero:'hp',lumi:'lhp',dori:'dhp'};
 // solo: 3장에서 루미 혼자 다니는 동안
 const solo=()=>!!G.S.flags.solo;
-const crew=()=>solo()?['lumi']:['hero',...(G.S.flags.lumi?['lumi']:[]),...(G.S.flags.dori?['dori']:[])];
+const crew=()=>solo()?['lumi']:typeof M!=='undefined'&&M&&M.id==='school'?['hero']:['hero',...(G.S.flags.lumi?['lumi']:[]),...(G.S.flags.dori?['dori']:[])];
 const imgOf=k=>k==='hero'?JOBS[G.S.job].img:k;
 // 장신구는 가진 것(gear) 중에서 칸(acc)에 찬 것만 효과가 있다. 방어는 제일 높은 것 하나만 친다
 const worn=k=>G.S.acc.includes(k);
@@ -30,7 +30,7 @@ const sparedAll=now=>HIDDEN.every(k=>G.S.flags[k]==='friend'||k===now&&G.lastSpa
 async function noHitWin(){const S=G.S,id=B.foes[0].id;if(B.hits||B.cheat||!HIDDEN.includes(id))return;const first=!(S.nh||{})[id],was=moonLv();S.nh={...S.nh,[id]:1};if(first){sfx('secret');G.flash=.8;await note(`노히트! ${B.foes[0].name}에게 한 대도 맞지 않았다!\n히든보스 노히트 기록: ${nhCount()}/${HIDDEN.length}`);}
  const n=nhCount()===HIDDEN.length&&sparedAll(G.rematch?'':id)?2:S.nh.gacha?1:0;if(n<=was)return;const nm=giveMoon(n);sfx('power');G.flash=1;G.shake=10;await note(n>1?`달이 완전히 가려졌다...\n최종 각성! "${nm}" 스킬을 얻었다!`:`달빛 난무가 각성해 "${nm}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`);if(!S.slots.includes('thousand'))await note('스킬 칸이 꽉 찼다. 메뉴의 "스킬"에서 바꿔 끼우자.');}
 const skDesc=k=>k==='thousand'&&awake(k)?(moonLv()>1?'이겨 온 다섯의 힘으로 달을 가리고, 세상째 가른다.':'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.'):SKILLS[k].desc;
-const ALLY={lumi:1,dori:1}; // 동료 스킬은 강화와 각성이 없다
+const ALLY={lumi:1,dori:1,star4:1}; // 동료 스킬은 강화와 각성이 없다
 const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
 const awake=k=>k==='thousand'?moonLv()>0:(G.S.uses[k]||0)>=AWAKEN_USES&&!ALLY[SKILLS[k].job];
 // 실제 피해 계산에 쓰는 배율 (강화 단계, 각성, 내 직업 스킬 +15%)
@@ -39,9 +39,10 @@ const DMG=1.6,skMul=k=>ALLY[SKILLS[k].job]?1:rankMul(k)*(SKILLS[k].job===G.S.job
 function skEffect(k){const s=SKILLS[k],m=skMul(k),p=v=>Math.round(v*100)+'%',o=[];
  if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(STORM[moonLv()])} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
  if(s.type==='heal')o.push(`최대 체력의 ${p(s.pow*m)} 회복`);if(s.type==='mercy')o.push(`마음 +${s.pow}%, 보스 +9%`);
+ if(s.type==='paper')o.push(`별 하나에 ${p(PAPER*DMG)}, 최대 12개`);if(s.type==='hide')o.push('막은 피해의 6배 + 공격력의 '+p(1.2*DMG));
  o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
 const skName=k=>k==='thousand'&&moonLv()>1?SKILLS[k].lastName:awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
-const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...G.S.slots];
+const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...(G.S.flags.sk4h?['paperstar']:[]),...G.S.slots];
 const skillTp=(k)=>{const s=SKILLS[k];return s.job===G.S.job&&s.job!=='novice'?Math.round(s.tp*.85):s.tp;};
 const allySkills=j=>Object.keys(SKILLS).filter(k=>{const s=SKILLS[k],F=G.S.flags;return s.job===j&&s.lv<=G.S.lv&&(!s.need||F[s.need])&&(!s.until||!F[s.until])&&!(F.solo&&k==='prayer');});
 // ── 전투 시작부터 끝까지 ──
@@ -64,7 +65,7 @@ async function runBattle(ids){const S=G.S;G.lastSpared=false;
  const mk=(k,i)=>({k,name:NAME[k],hp:Math.max(1,S[HPK[k]]),st:stats(k),x:PX[i],y:PY[i],pose:'idle',t:0,shake:0});
  B={party:cs.map(mk),opt:{},foes:[],hits:0,lampT:0,echo:0,saves:worn('lantern')?GEAR.lantern.save:0,tp:worn('whistle')?GEAR.whistle.tp:worn('charm')?20:0,turn:0,fx:[],pops:[],bullets:[],mode:'menu',info:'',buff:{},dim:0,menu:null,cur:null,tgt:null,took:{}};
  ids.forEach((id,i)=>{let e=ENEMIES[id];if(e.scale||e.help){const n=e.scale?Math.max(0,S.lv-e.scale):0,z=easeFor(id);e={...e,hp:Math.round(e.hp*(1+n*.07)*(G.rematch?(e.re||[1.2])[0]:1)*(id==='scare'&&S.flags.dori?1.3:1)*z[2]),atk:Math.round(e.atk*(1+n*.03)*(G.rematch?(e.re||[0,1.45])[1]:1)*z[1]),ease:z[1],exp:G.rematch?200:e.exp,gold:G.rematch?0:e.gold};}B.foes.push({id,e,name:e.name+(ids.filter(q=>q===id).length>1?' '+'가나다'[ids.slice(0,i).filter(q=>q===id).length]:''),hp:e.hp,max:e.hp,mercy:0,poison:0,x:e.boss&&ids.length<2?505:ids.length>2?[450,550,470][i]:ids.length>1?(i?540:455):505,y:e.boss&&ids.length<2?(e.sheet?295:235):ids.length>2?[135,205,290][i]:ids.length>1?(i?265:165):220,used:{},mood:-1,shake:0,alpha:1,say:''});});
- setScene('battle');bgm({frog:'lumi',lumi:'lumi',tengu:'boss',boss:'boss',shade:'final',scare:'hidden1',scale:'boss',dori:'lumi',ink:'boss',mung:'boss',gmung:'final2',gacha:'kkwang1',mharu:'mirror',jjaeng:'sunny',grinb:'boss',cam:'boss',rainy:'rainy',miru:'final'}[ids[0]]||'battle');G.fade=1;fadeTo(0,14);
+ setScene('battle');bgm({frog:'lumi',lumi:'lumi',tengu:'boss',boss:'boss',shade:'final',scare:'hidden1',scale:'boss',dori:'lumi',ink:'boss',mung:'boss',gmung:'final2',gacha:'kkwang1',mharu:'mirror',jjaeng:'sunny',grinb:'boss',cam:'boss',rainy:'rainy',miru:'final',degul:'boss',seori:'boss',tick:'boss',blinky:'boss',itl:'itl',hid4:'queen'}[ids[0]]||'battle');G.fade=1;fadeTo(0,14);
  const nm=B.foes.map(f=>f.e.name);{const last=nm[nm.length-1],j=(last.charCodeAt(last.length-1)-44032)%28?'이':'가';await note((ids.length>1&&new Set(nm).size===1?nm[0]+' 무리가':[...new Set(nm)].join(', ')+j)+' 나타났다!');}
  {const L={scare:EASE,gacha:EASE2}[ids[0]],z=L&&L.find(q=>q[0]===S.flags[tryKey(ids[0])]);if(z)await note(`${ENEMIES[ids[0]].name}: "${z[3]}"`);}
  while(true){B.turn++;B.buff={};for(const f of B.foes)f.lastAct=null; // '연달아'는 같은 턴 안에서만 따진다
@@ -228,14 +229,14 @@ async function enemyPhase(){const fs=foes();B.mode='dodge';for(const f of fs)if(
     if(D.mode==='umb'&&b.umb){const X=b.x-s.x,Y=b.y-s.y,q=Math.hypot(X,Y);if(q<30&&(X*B.umb[0]+Y*B.umb[1])/q>.75){b.dead=true;B.tp=Math.min(100,B.tp+1.5);B.umbHit=8;sfx('ok',1.5);continue;}}
     const d=b.hit?b.hit(b,s):Math.hypot(b.x-s.x,b.y-s.y)-b.r;
     if(d<sr){if(!B.inv){hurt(b);if(!b.hit)b.dead=true;}}
-    else if(d<sr+15&&!b.gz&&!B.inv&&!b.blue){b.gz=1;B.tp=Math.min(100,B.tp+2.5);B.grz=1;sfx('graze');}}
+    else if(d<sr+15&&!b.gz&&!B.inv&&!b.blue){b.gz=1;B.star=Math.min(12,(B.star||0)+1);B.tp=Math.min(100,B.tp+2.5);B.grz=1;sfx('graze');}}
    B.bullets=B.bullets.filter(b=>!b.dead);
    if(!alive().length||t>dur)this.close();},
   draw(){if(D.mode==='umb')text('방향키로 우산을 돌려서 막자!',320,268,{small:1,align:'center',color:'#ffe27a'});else if(D.mode==='shoot')text('확인(Z)을 누르면 빛을 쏜다! 누르고 있어도 된다',320,268,{small:1,align:'center',color:'#ffe27a'});else if(B.bullets.some(b=>b.org))text('파란 빛은 멈추고, 주황 빛은 움직이면 안 맞는다!',320,268,{small:1,align:'center',color:'#ffd0a0'});else if(B.bullets.some(b=>b.blue))text('파란 빛은 가만히 멈추면 안 맞는다!',320,268,{small:1,align:'center',color:'#7fdcff'});else if(!tipped)text('방향키로 피하자! 아슬아슬하게 피하면 TP가 찬다',320,268,{small:1,align:'center',color:'#ffd866'});}});
  B.mode2=null;B.shots=[];B.bullets=[];for(let i=0;i<10;i++){B.open=1-(i+1)/10;await wait(1);}B.box=null;B.party.forEach(m=>{if(m.pose==='guard')m.pose='idle';});if(fs.some(f=>f.e.ink&&!f.gone))B.ink=[Math.random()*5|0,Math.random()*5|0];B.rule=B.rule2=null;if(step&&B.lastGo===1&&alive().length)await lastDone(fs[0]);}
 function hurt(b){const al=alive(),bf=B.buff,tank=(bf.taunt||bf.behind)&&al.find(q=>q.k==='dori'),m=tank||pick(al),f=b.src;
  let d=b.dmg?b.dmg*(m.pose==='guard'?.6:1):f.e.atk*(f.weak||1)*(m.pose==='guard'?.6:1)-m.st.def*.5;if(b.mul)d*=b.mul;if(ruled('x2'))d*=2;
- d*=Math.min(bf.wall?.4:1,bf.lid||bf.behind?.55:1);if(tank)d*=.75;d=Math.max(1,Math.round(d*(b.dmg?1:rand(.9,1.1))));
+ d*=Math.min(bf.wall?.4:1,bf.lid||bf.behind?.55:1);if(tank)d*=.75;if(bf.doze)d*=.75;if(bf.hide){B.pot=(B.pot||0)+d*.7;d*=.3;}d=Math.max(1,Math.round(d*(b.dmg?1:rand(.9,1.1))));
  if(d>=m.hp&&worn('ribbon')&&!B.saved){B.saved=1;d=Math.max(0,m.hp-1);G.flash=.7;sfx('secret');popup('1등 리본!',{x:m.x+40,y:m.y+30,e:{}},'#ffe27a');}
  B.hits++;let held3=0;if(d>=m.hp&&B.saves>0){B.saves--;held3=1;d=Math.max(0,Math.ceil(m.hp)-1);G.flash=.7;sfx('secret');popup(`등불! (${B.saves}번 남음)`,{x:m.x+60,y:m.y+30,e:{}},'#ffe27a');}
  B.took[m.k]=(B.took[m.k]||0)+d;m.hp=Math.max(0,m.hp-d);m.shake=16;B.inv=held3?90:worn('coat')?64:40;G.shake=5;sfx('hurt');popup(d,{x:m.x+40,y:m.y+60,e:{}},'#ff7a7a');if(m.hp<=0)m.pose='down';}
@@ -265,7 +266,7 @@ function battleDraw(){if(!B)return;
   g.filter='none';g.globalAlpha=1;if(f.poison&&!f.gone)text('독',f.x+34,f.y-80,{small:1,color:'#c58bff'});if(f.mercy>=100&&!f.gone)star(f.x-36,f.y-78,8+Math.sin(G.t/9)*2,'#ffe27a');}
  for(const m of B.party){if(B.moon&&B.moon.hide&&B.moon.m===m)continue;const img=imgOf(m.k),sx=m.shake?Math.sin(m.shake*2)*m.shake*.5:0;let c=3,r=0;if(m.pose==='attack')r=4;if(m.pose==='cast'){c=1;r=6;}if(m.pose==='down'){c=0;r=6;}if(m.pose==='guard')r=5;if(m.pose==='idle')r=G.t%60<30?0:2;
   const up=B.cur===m;actor(img,c,r,m.x+sx+(up?14:0),m.y,5,{filter:B.tgt===m&&G.t%16<8||up&&G.t%50<8?'brightness(1.5)':'none',alpha:m.pose==='down'?.6:1});if(m.k==='hero'&&m.pose!=='down')drawWeapon(m.x+sx+(up?14:0)+(m.pose==='attack'?66:60),m.y+66,m.sw>0?-1.1+(14-m.sw)/14*2.7:m.pose==='attack'?1.5:.35,4);if(m.k==='lumi'&&G.S.flags.staff&&!B.solo&&m.pose!=='down')drawStaff(m,m.x+sx+(up?14:0));if(m.k==='dori'&&m.pose!=='down'){const u=B.buff.taunt||B.buff.behind||B.buff.lid||m.pose==='guard';if(u)glow(m.x+72,m.y+48,40,'255,200,90',.45);g.drawImage(IMG.lid,m.x+sx+(u?50:46)+(m.pose==='attack'?22:0),m.y+(u?22:34),u?54:42,u?54:42);}}
- if(B.sh&&B.sh.key==='show2'){g.fillStyle='rgba(160,215,255,.45)';const n=B.lastGo===2?90:34;for(let i=0;i<n;i++)g.fillRect((i*97+G.t*.6)%640|0,(i*61+G.t*(5+i%3))%322|0,2,10+i%3*4);} // 천 년 만의 비
+ if(B.foes[0].e.ch===4){const h=B.sh&&B.sh.key==='show2',n=h?70:26;for(let i=0;i<n;i++){const v=1+i%3*.6,z=2+i%3;g.fillStyle=`rgba(235,246,255,${h?.75:.5})`;g.fillRect(((i*97+Math.sin(G.t/40+i)*18-G.t*(h?1.6:.3))%660+660)%660-10|0,(i*61+G.t*v)%322|0,z,z);}}else if(B.sh&&B.sh.key==='show2'){g.fillStyle='rgba(160,215,255,.45)';const n=B.lastGo===2?90:34;for(let i=0;i<n;i++)g.fillRect((i*97+G.t*.6)%640|0,(i*61+G.t*(5+i%3))%322|0,2,10+i%3*4);} // 천 년 만의 비
  if(B.dim>.02){g.fillStyle=`rgba(4,2,14,${B.dim*.55})`;g.fillRect(0,0,640,330);}
  if(B.moon)moonFront();
  for(const f of B.fx){const q=f.q,k=f.t/3|0,s=q[4]*(boss?1.5:1);g.drawImage(IMG[q[0]],k*q[1],0,q[1],q[2],f.x-q[1]*s/2,f.y-q[2]*s/2,q[1]*s,q[2]*s);}

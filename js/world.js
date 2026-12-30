@@ -128,7 +128,7 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
  for(const o of M.objs){if(o.n==='gachaoff'){const x=o.x*TS-cx+48,y=o.y*TS-cy;L.push([o.b,()=>{const i=IMG.gachaoff,s=2.2,on=tickets()===3&&!G.S.flags.gacha;if(on)glow(x,y+80,60+Math.sin(G.t/14)*12,'255,138,224');g.drawImage(i,x-i.width*s/2,y+144-i.height*s,i.width*s,i.height*s);}]);continue;}const q=OBJ[o.n],dx=o.x*TS-cx,dy=o.y*TS-cy;if(dx>640||dy>480||dx+q[3]*TS<0||dy+q[4]*TS<0)continue;
   L.push([o.b,()=>{g.drawImage(IMG[q[0]],q[1]*16,q[2]*16,q[3]*16,q[4]*16,dx,dy,q[3]*TS,q[4]*TS);
    if(o.stone){const on=G.S.flags['stone'+o.stone]||G.S.flags.gate;glow(dx+24,dy+4,on?80+Math.sin(G.t/20)*8:0,'130,210,255');star(dx+24,dy,on?15:10,on?'#a8e4ff':'#5b5870');}
-   if(o.n==='pillar'){const on=M.id==='under'?G.S.flags.starlit:G.S.flags.ending||M.id==='moon';glow(dx+24,dy+4,on?120+Math.sin(G.t/20)*12:0,'255,226,120');star(dx+24,dy+2+(on?Math.sin(G.t/25)*4:0),on?17:12,on?'#ffe27a':'#5b5870');}
+   if(o.n==='pillar'){const on=M.id==='under'?G.S.flags.starlit:G.S.flags.ending&&!inC4()||M.id==='moon';glow(dx+24,dy+4,on?120+Math.sin(G.t/20)*12:0,'255,226,120');star(dx+24,dy+2+(on?Math.sin(G.t/25)*4:0),on?17:12,on?'#ffe27a':'#5b5870');}
    if(LAMPS[o.n]&&!(G.S.flags.ch2end&&o.n==='lampR'))glow(dx+24,dy+22,54+Math.sin(G.t/16+o.x)*6,LAMPS[o.n],.42);
    if(o.n==='saveStatue')glow(dx+48,dy+36,46+Math.sin(G.t/18)*7,'130,225,255');}]);}
  const shadow=(x,y,w=30)=>{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x+24-cx,y+45-cy,w/2,6,0,0,7);g.fill();};

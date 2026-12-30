@@ -14,6 +14,7 @@ const GIFTS={
  mx:[SKILLS.thousand.lastName+' (최종 각성)',()=>giveMoon(2)],
  nh:['노히트 기록 (허수, 꽝이)',S=>{S.nh={...S.nh,scare:1,gacha:1};giveMoon(1);return'허수와 꽝이 노히트 기록';}],
  nm:['노히트 기록 (미루)',S=>{S.nh={...S.nh,miru:1};return'미루 노히트 기록';}],
+ nq:['노히트 기록 (눈의 여왕)',S=>{S.nh={...S.nh,hid4:1};return'눈의 여왕 노히트 기록';}],
  sp:['스킬 점수 +10',S=>{S.pts+=10;return'스킬 점수 10점';}],
  br:['그냥 빵 하나',S=>{addAll(S.items,['bread'],1);return'그냥 빵 하나';}],
  gd:['골드 +5000',S=>{S.gold+=5000;return'골드 5000';}],
