@@ -152,6 +152,8 @@ function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a
 // 지금 할 일 (메뉴에 표시)
 function objective(){const S=G.S,F=S.flags;if(F.solo)return objective3();if(F.ending)return objective2();if(F.shade)return'마을 촌장에게 돌아가기';if(F.boss)return'별그림자와 마주하기';if(F.tengu)return'공터에서 쿵쿵이 만나기';if(F.gate)return'유적의 지킴이 만나기';if(F.lumi)return M&&M.id==='temple'?'별기둥 세 개 밝히기':'북쪽 별지기 유적으로';if(F.frog)return'잊힌 마을 조사하기';if(!F.crafted)return'대장간에서 무기 만들기';return'달그림자 숲 북쪽으로';}
 async function elderTalk(){const S=G.S,F=S.flags;
+ // 예전 저장에서 이어 하는 사람도 전설을 한 번은 듣는다
+ if(!F.legend&&!F.memo&&(!F.shade||F.ending)){await say('촌장','참, 하루야. 네가 어릴 때 들려주던 옛이야기 기억하느냐?');await fadeTo(1);await legendScene();await fadeTo(0);save();return say('촌장','다섯을 하나도 해치지 않고, 한 대도 맞지 않는다니.\n허허, 그냥 옛이야기란다. ...아마도.');}
  if(F.shade&&!F.ending)return endingScene();
  if(F.ending&&F.memo==='elder'&&!F.ch2end)return say('촌장','하루야, 왜 그렇게 빤히 보느냐? ...누구세요, 라니? 허허, 농담도 참.');
  if(F.ending&&!F.ch2)return say('촌장','루미가 서쪽 고갯길 앞에서 기다리더구나. 어서 가 보렴!');
@@ -182,6 +184,14 @@ async function masterTalk(){const S=G.S;
  if(i<0)return say('스승','천천히 생각해 보거라.');
  const first=S.job==='novice';sfx('power');G.flash=1.2;S.job=ks[i];healAll();await wait(40);
  if(first)S.pts+=2;const nm=JOBS[S.job].name;await say('',`하루는 ${nm}${nm==='전사'||nm==='마법사'?'가':'이'} 되었다!`+(first?'\n전직 선물로 스킬 점수 2점을 받았다!':''));await say('스승','메뉴(C)의 "스킬"에서 새 스킬을 배우거라. 다른 직업의 스킬과 섞어 써도 된단다!');save();}
+// 게임 맨 처음의 전설. 최종 각성(개기월식)의 떡밥이다
+const LEGEND=['먼 옛날부터 전해 오는 이야기가 있다.','이 세상 어딘가에는\n아무도 이기지 못한 다섯이 숨어 있다.','그 다섯 모두와 싸우면서\n단 한 번도 상처 입지 않고,','단 한 명도 해치지 않은 자가 나타나면...','달이 스스로 눈을 감고\n그 손에 마지막 칼을 쥐여 주리라.','......물론, 그런 사람은 아직 한 명도 없었다.'];
+async function legendScene(){G.fade=1;await layer({t:0,p:0,update(){this.t++;if(hit.no&&this.t>20)return this.close();if(hit.ok&&this.t>24){sfx('move',.7);if(++this.p>=LEGEND.length)return this.close();this.t=0;if(this.p===4)sfx('spirit',.5);}},
+  draw(){const p=this.p,a=clamp(this.t/24,0,1),e=p>4?1:p===4?mEase(clamp(this.t/80,0,1)):0,X=320,Y=170;g.fillStyle='#04030c';g.fillRect(0,0,640,480);for(let i=0;i<60;i++){g.globalAlpha=.2+.6*Math.abs(Math.sin(G.t/28+i*1.7));g.fillStyle='#fff';const z=i%6?2:3;g.fillRect((i*137)%640,(i*83)%470,z,z);}g.globalAlpha=1;
+   glow(X,Y,170,e?'255,70,50':'255,244,225',.35);g.save();g.beginPath();g.arc(X,Y,76,0,7);g.clip();g.fillStyle='#fff4e0';g.fillRect(X-80,Y-80,160,160);g.fillStyle='rgba(120,90,110,.25)';for(const[x,y,r]of[[-28,-20,14],[20,-36,9],[30,10,16],[-10,30,11]]){g.beginPath();g.arc(X+x,Y+y,r,0,7);g.fill();}if(e>0){g.fillStyle='#07030b';g.beginPath();g.arc(X+(1-e)*154,Y-(1-e)*20,77,0,7);g.fill();}g.restore();if(e>.95){g.strokeStyle='#ff8a68';g.lineWidth=4;g.beginPath();g.arc(X,Y,76,0,7);g.stroke();}
+   // 달을 둘러싼 다섯 개의 작은 빛
+   if(p>0)for(let i=0;i<5;i++){const k=p===1?clamp((this.t-i*9)/16,0,1):1,q=-1.571+(i-2)*.6,x=X+Math.cos(q)*122,y=Y+18+Math.sin(q)*122;if(k<=0)continue;glow(x,y,20*k,ECB[i][0],.8);star(x,y,6*k+Math.sin(G.t/9+i),`rgb(${ECB[i][0]})`);}
+   g.globalAlpha=a;LEGEND[p].split('\n').forEach((q,i)=>text(q,320,318+i*36,{align:'center',color:p===4?'#ffc9b0':'#e8e4f8'}));g.globalAlpha=1;if(this.t>50)text('확인: 다음   취소: 건너뛰기',320,440,{small:1,align:'center',color:'#77748a'});}});G.S.flags.legend=1;G.fade=1;}
 async function introScene(){const S=G.S;await wait(40);await say('촌장','오, 하루! 큰일이다. 간밤에 별등의 별씨앗이 사라졌단다!');await say('촌장','별등이 꺼지면 숲의 몬스터들도 점점 사나워질 게야. 남은 어른은 나 같은 노인뿐이고...');
  await say('하루','...제가 찾아올게요.');await say('촌장','고맙구나. 혼자 보내서 미안하다. 이 나뭇가지라도... 아니, 대장장이에게 꼭 들르거라.');S.gold+=40;S.mats.jelly=(S.mats.jelly||0)+2;sfx('coin');
  await say('','40골드와 말랑 젤리 2개를 받았다!\n마을 남쪽 대장장이에게 가면 "낡은 검"을 만들 수 있다.');S.flags.intro=1;save();

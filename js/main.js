@@ -36,7 +36,7 @@ async function titleLoop(){bgm('title');let last=0;try{last=+localStorage.getIte
  if(!S){const c=await choose([{label:'1장부터'},{label:'2장부터',right:'레벨 14'},{label:'저장 받기'},{label:'뒤로'}],{x:190,y:236,w:260});if(c===2){await takeCode(n);return titleLoop();}if(c!==0&&c!==1)return titleLoop();S=c?await ch2State():newState();if(!S)return titleLoop();}
  try{localStorage.setItem('starseed_slot',n);}catch(e){}
  await script(async()=>{await fadeTo(1);G.S=S;healClamp();let x=S.px,y=S.py;setScene('world');enterMap(S.map,x,y,0);if(!freeAt(P.x,P.y)){S.flags.solo?enterMap('under',16,19,0):enterMap('village',12,12,0);}
-  await fadeTo(0);if(!S.flags.intro)await introScene();});}
+  if(!S.flags.intro)await legendScene();await fadeTo(0);if(!S.flags.intro)await introScene();});}
 loadAll().then(async()=>{await pullSaves();try{const v=parseFloat(localStorage.getItem('starseed_vol'));if(!isNaN(v))G.vol=v;}catch(e){}setScene('title');titleLoop();requestAnimationFrame(loop);})
  .catch(e=>{g.fillStyle='#fff';g.font='20px sans-serif';g.fillText('불러오기 실패: '+e.message,20,40);});
 // 테스트용: 멈춘 채로 원하는 만큼 빨리 돌리기

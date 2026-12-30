@@ -24,9 +24,11 @@ const AWK_UP=1.3,STORM=[0,12,20]; // 각성 배율, 달빛 난사 1200%와 최�
 // 달빛 난무의 각성은 횟수가 아니라 히든보스 노히트로 얻는다. 꽝이면 달빛 난사, 다섯 모두면 최종 각성 (hid4, hid5는 4장과 5장에서 만들 자리)
 const HIDDEN=['scare','gacha','miru','hid4','hid5'],moonLv=()=>G.S.moon||0,nhCount=()=>HIDDEN.filter(k=>(G.S.nh||{})[k]).length;
 function giveMoon(n){const S=G.S,k='thousand';S.moon=Math.max(n,S.moon||0);S.ranks[k]=Math.max(1,S.ranks[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return skName(k);}
-const awakeInfo=k=>k!=='thousand'?(awake(k)?`각성 완료! 위력 ${AWK_UP}배`:`각성까지 ${AWAKEN_USES-(G.S.uses[k]||0)}번 (전투에서 사용)`):moonLv()>1?'최종 각성 완료!':moonLv()?`최종 각성: 히든보스 모두 노히트 (${nhCount()}/${HIDDEN.length})`:`각성: ${G.S.flags.gachaSeen||G.S.flags.gacha?'꽝이를':'2장 히든보스를'} 한 대도 안 맞고 이기기`;
+const awakeInfo=k=>k!=='thousand'?(awake(k)?`각성 완료! 위력 ${AWK_UP}배`:`각성까지 ${AWAKEN_USES-(G.S.uses[k]||0)}번 (전투에서 사용)`):moonLv()>1?'최종 각성 완료!':moonLv()?(legendLost()?'최종 각성: 전설은 이루어지지 않는다. 한 명이 곁에 없다.':`최종 각성: 다섯을 모두 살리고, 모두 노히트 (${nhCount()}/${HIDDEN.length})`):`각성: ${G.S.flags.gachaSeen||G.S.flags.gacha?'꽝이를':'2장 히든보스를'} 한 대도 안 맞고 이기기`;
+// 전설의 조건: 다섯 모두 노히트, 그리고 아무도 쓰러뜨리지 않기 (이야기 플래그 이름이 보스 id와 같다)
+const sparedAll=now=>HIDDEN.every(k=>G.S.flags[k]==='friend'||k===now&&G.lastSpared),legendLost=()=>HIDDEN.some(k=>G.S.flags[k]==='win');
 async function noHitWin(){const S=G.S,id=B.foes[0].id;if(B.hits||B.cheat||!HIDDEN.includes(id))return;const first=!(S.nh||{})[id],was=moonLv();S.nh={...S.nh,[id]:1};if(first){sfx('secret');G.flash=.8;await note(`노히트! ${B.foes[0].name}에게 한 대도 맞지 않았다!\n히든보스 노히트 기록: ${nhCount()}/${HIDDEN.length}`);}
- const n=nhCount()===HIDDEN.length?2:S.nh.gacha?1:0;if(n<=was)return;const nm=giveMoon(n);sfx('power');G.flash=1;G.shake=10;await note(n>1?`달이 완전히 가려졌다...\n최종 각성! "${nm}" 스킬을 얻었다!`:`달빛 난무가 각성해 "${nm}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`);if(!S.slots.includes('thousand'))await note('스킬 칸이 꽉 찼다. 메뉴의 "스킬"에서 바꿔 끼우자.');}
+ const n=nhCount()===HIDDEN.length&&sparedAll(G.rematch?'':id)?2:S.nh.gacha?1:0;if(n<=was)return;const nm=giveMoon(n);sfx('power');G.flash=1;G.shake=10;await note(n>1?`달이 완전히 가려졌다...\n최종 각성! "${nm}" 스킬을 얻었다!`:`달빛 난무가 각성해 "${nm}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`);if(!S.slots.includes('thousand'))await note('스킬 칸이 꽉 찼다. 메뉴의 "스킬"에서 바꿔 끼우자.');}
 const skDesc=k=>k==='thousand'&&awake(k)?(moonLv()>1?'이겨 온 다섯의 힘으로 달을 가리고, 세상째 가른다.':'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.'):SKILLS[k].desc;
 const ALLY={lumi:1,dori:1}; // 동료 스킬은 강화와 각성이 없다
 const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
