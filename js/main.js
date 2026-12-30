@@ -1,7 +1,7 @@
 'use strict';
 let KEY='starseed_save_v2';
-const newState=()=>({lv:1,exp:0,pts:1,gold:20,job:'novice',hp:50,lhp:44,dhp:70,ranks:{bash:1},slots:['bash'],items:{bread:3},gear:{},acc:[],weps:[{id:'stick',q:50,enh:0}],wep:0,mats:{},books:{},luck:{},uses:{},flags:{},map:'village',px:12,py:12,kills:0,friends:0});
-const fixAcc=s=>{if(!s.acc)s.acc=['coat','charm','brooch','cloak'].filter(k=>(s.gear||{})[k]).slice(0,ACC_SLOTS);return s;}; // 예전 저장에는 칸이 없다
+const newState=()=>({lv:1,exp:0,pts:1,gold:20,job:'novice',hp:50,lhp:44,dhp:70,ranks:{bash:1},slots:['bash'],items:{bread:3},gear:{},acc:[],weps:[{id:'stick',q:50,enh:0}],wep:0,mats:{},books:{},luck:{},uses:{},moon:0,nh:{},flags:{},map:'village',px:12,py:12,kills:0,friends:0});
+const fixAcc=s=>{if(!s.acc)s.acc=['coat','charm','brooch','cloak'].filter(k=>(s.gear||{})[k]).slice(0,ACC_SLOTS);if(s.moon==null)s.moon=((s.uses||{}).thousand||0)>=AWAKEN_USES?1:0;return s;}; // 예전 저장에는 칸이 없다
 function save(){const S=G.S;S.px=Math.round(P.x/TS);S.py=Math.round(P.y/TS);S.at=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j);}catch(e){}if(FILES)fetch('save/'+(KEYS.indexOf(KEY)+1),{method:'PUT',headers:{'Content-Type':'application/json'},body:j}).catch(()=>{});}
 // 브라우저 저장이 지워져도 괜찮게, 이 컴퓨터의 게임 서버에 파일로도 저장한다 (검사용 주소 127.0.0.1은 제외)
 const FILES=location.hostname==='localhost';

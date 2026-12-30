@@ -14,7 +14,7 @@ G.toast=null;
  G.net.on=async p=>{ // g|받을 사람|선물 번호|내용|서명   a|선물 번호|상태
   if(p[0]==='a'&&p.length===3){const q=G.net.sent.get(p[1]);if(q){q.st=Math.max(q.st,+p[2]||0);G.net.changed();}return;}
   if(p[0]!=='g'||p.length!==5||p[1]!==G.net.id)return;const[,to,gid,codes,sig]=p;
-  if(!/^[a-z0-9]{8}$/.test(gid)||!/^[a-z]{2}(\.[a-z]{2}){0,11}$/.test(codes)||seen.has(gid)||busy>8)return;
+  if(!/^[a-z0-9]{8}$/.test(gid)||!/^[a-z]{2}(\.[a-z]{2}){0,15}$/.test(codes)||seen.has(gid)||busy>8)return;
   busy++;const ok=await sleeveCheck(to,gid,codes,sig);busy--;if(!ok||seen.has(gid))return;seen.add(gid);
   const box=sleeveBox();if(box.length>=60)return;box.push(gid+'-'+codes);sleeveBox(box);G.net.tell('a|'+gid+'|1');G.toast={t:0,n:box.length};sfx('whoosh',1.3);};
  const tick0=tick;tick=function(){tick0();if(G.toast)G.toast.t++;if(G.t%20||typeof GIFTS==='undefined'||G.scene!=='world'||!G.S||G.busy||G.layers.length||!G.S.flags.intro||!M||!sleeveBox().some(giftRead))return;script(sleeveOpen);};
@@ -25,7 +25,7 @@ async function sleeveOpen(){const S=G.S,box=sleeveBox();sleeveBox(box.filter(q=>
  if(!ids.length)return;S.flags.gifts=[...got,...ids].slice(-200);healAll();save();for(const i of ids)G.net.tell('a|'+i+'|2');G.net.changed();
  G.toast=null;sfx('whoosh');G.shake=6;await say('',ids.length>2?'쑥. 쑥쑥. 쑥쑥쑥!\n누가 소매에 뭔가를 마구 넣고 달아났다!':'쑥.\n누가 소매에 뭔가를 넣고 달아났다!');sfx('level');G.flash=1;
  const L=Object.keys(n).map(k=>GIFTS[k][0]+(n[k]>1?'  x'+n[k]:''));for(let i=0;i<L.length;i+=3)await say('',L.slice(i,i+3).join('\n'));
- await say('하루','...누구지? 고맙습니다!');if(n.aw)await say('',S.slots.includes('thousand')?'"달빛 난사"를 스킬에 끼워 두었다. 전투에서 써 보자!':'"달빛 난사"를 배웠다! 스킬 칸이 꽉 찼으니\n메뉴의 "스킬"에서 바꿔 끼우자.');if(n.wp||n.mk)await say('','새 무기는 메뉴의 "무기"에서 바꿔 들자.');}
+ await say('하루','...누구지? 고맙습니다!');if(n.aw||n.mx||n.nh)await say('',`"${skName('thousand')}" 스킬을 `+(S.slots.includes('thousand')?'끼워 두었다. 전투에서 써 보자!':'배웠다! 스킬 칸이 꽉 찼으니\n메뉴의 "스킬"에서 바꿔 끼우자.'));if(n.wp||n.mk)await say('','새 무기는 메뉴의 "무기"에서 바꿔 들자.');}
 // ── 보내는 쪽 (치트 창) ──
 let sleeveJwk=null;const KEYBOX='starseed_sleevekey';
 async function sleeveUse(t){let j;try{j=JSON.parse(String(t).trim().replace(/^소매열쇠1\./,'').replace(/^(?!\{).*/s,m=>new TextDecoder().decode(unb64(m))));const s=await sleeveSign(j,'x','x','x');if(!await sleeveCheck('x','x','x',s))return false;}catch(e){return false;}sleeveJwk=j;try{localStorage.setItem(KEYBOX,JSON.stringify(j));}catch(e){}G.net.changed();return true;}

@@ -21,7 +21,7 @@ const SKILLS={
  flurry:{name:'연속 베기',job:'rogue',lv:3,pts:1,tp:28,type:'phys',pow:.75,hits:3,target:'enemy',fx:'cut',desc:'빠르게 세 번 벤다.'},
  poison:{name:'독 바르기',job:'rogue',lv:3,pts:2,tp:26,type:'phys',pow:.8,target:'enemy',fx:'cut',poison:3,desc:'3턴 동안 독 피해를 준다.'},
  shadow:{name:'그림자 걸음',job:'rogue',lv:5,pts:2,tp:22,type:'buff',buff:'shadow',target:'party',desc:'다음 탄막에서 몸이 작아진다.'},
- thousand:{name:'달빛 난무',awkName:'달빛 난사',job:'rogue',lv:9,pts:3,tp:62,type:'phys',pow:.72,hits:6,target:'enemy',fx:'curve',desc:'달빛 속에서 여섯 번 벤다.'},
+ thousand:{name:'달빛 난무',awkName:'달빛 난사',lastName:'개기월식',job:'rogue',lv:9,pts:3,tp:62,type:'phys',pow:.72,hits:6,target:'enemy',fx:'curve',desc:'달빛 속에서 여섯 번 벤다.'},
  // 몬스터가 떨어뜨리는 스킬북
  fang:{name:'독니 찌르기',job:'book',from:'스르륵이',lv:1,pts:1,tp:24,type:'phys',pow:1.5,target:'enemy',fx:'claw',poison:2,desc:'찌르고 2턴 동안 중독시킨다.'},
  wisp:{name:'도깨비불',job:'book',from:'화르르',lv:1,pts:1,tp:30,type:'mag',pow:1.0,hits:2,target:'all',fx:'flam',desc:'적 전체를 두 번 태운다.'},

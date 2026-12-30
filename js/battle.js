@@ -20,19 +20,25 @@ function stats(k){const S=G.S,l=S.lv-1,c=Math.max(0,...S.acc.map(a=>GEAR[a].def|
  const b=worn('brooch')?8:0,F=S.flags;return{hp:Math.round((44+l*8)*H*(F.solo?LUMI3.hp:1)),atk:8+l*1.8+b,mag:(12+l*2.5+b+(F.staff?LUMI3.staff:0))*(F.starlit?LUMI3.awake:1),def:1+l*.8+c,crit:.05+cr};}
 function healAll(){for(const k in HPK)G.S[HPK[k]]=stats(k).hp;}
 function healClamp(){for(const k in HPK)G.S[HPK[k]]=Math.min(G.S[HPK[k]],stats(k).hp);}
-const AWK_UP=1.3,STORM=1.5; // 각성 배율, 달빛 난사는 각성 전의 몇 배인가
-const skDesc=k=>k==='thousand'&&awake(k)?'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.':SKILLS[k].desc;
+const AWK_UP=1.3,STORM=[0,12,20]; // 각성 배율, 달빛 난사 1200%와 최종 각성 2000% (강화와 직업에 상관없이 고정)
+// 달빛 난무의 각성은 횟수가 아니라 히든보스 노히트로 얻는다. 꽝이면 달빛 난사, 다섯 모두면 최종 각성 (hid4, hid5는 4장과 5장에서 만들 자리)
+const HIDDEN=['scare','gacha','miru','hid4','hid5'],moonLv=()=>G.S.moon||0,nhCount=()=>HIDDEN.filter(k=>(G.S.nh||{})[k]).length;
+function giveMoon(n){const S=G.S,k='thousand';S.moon=Math.max(n,S.moon||0);S.ranks[k]=Math.max(1,S.ranks[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return skName(k);}
+const awakeInfo=k=>k!=='thousand'?(awake(k)?`각성 완료! 위력 ${AWK_UP}배`:`각성까지 ${AWAKEN_USES-(G.S.uses[k]||0)}번 (전투에서 사용)`):moonLv()>1?'최종 각성 완료!':moonLv()?`최종 각성: 히든보스 모두 노히트 (${nhCount()}/${HIDDEN.length})`:`각성: ${G.S.flags.gachaSeen||G.S.flags.gacha?'꽝이를':'2장 히든보스를'} 한 대도 안 맞고 이기기`;
+async function noHitWin(){const S=G.S,id=B.foes[0].id;if(B.hits||B.cheat||!HIDDEN.includes(id))return;const first=!(S.nh||{})[id],was=moonLv();S.nh={...S.nh,[id]:1};if(first){sfx('secret');G.flash=.8;await note(`노히트! ${B.foes[0].name}에게 한 대도 맞지 않았다!\n히든보스 노히트 기록: ${nhCount()}/${HIDDEN.length}`);}
+ const n=nhCount()===HIDDEN.length?2:S.nh.gacha?1:0;if(n<=was)return;const nm=giveMoon(n);sfx('power');G.flash=1;G.shake=10;await note(n>1?`달이 완전히 가려졌다...\n최종 각성! "${nm}" 스킬을 얻었다!`:`달빛 난무가 각성해 "${nm}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`);if(!S.slots.includes('thousand'))await note('스킬 칸이 꽉 찼다. 메뉴의 "스킬"에서 바꿔 끼우자.');}
+const skDesc=k=>k==='thousand'&&awake(k)?(moonLv()>1?'달을 삼킨 어둠 속에서, 서른 번을 한 번에 가른다.':'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.'):SKILLS[k].desc;
 const ALLY={lumi:1,dori:1}; // 동료 스킬은 강화와 각성이 없다
 const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
-const awake=k=>(G.S.uses[k]||0)>=AWAKEN_USES&&!ALLY[SKILLS[k].job];
+const awake=k=>k==='thousand'?moonLv()>0:(G.S.uses[k]||0)>=AWAKEN_USES&&!ALLY[SKILLS[k].job];
 // 실제 피해 계산에 쓰는 배율 (강화 단계, 각성, 내 직업 스킬 +15%)
 const DMG=1.6,skMul=k=>ALLY[SKILLS[k].job]?1:rankMul(k)*(SKILLS[k].job===G.S.job&&SKILLS[k].job!=='novice'?1.15:1);
 // 설명에 보이는 효과. 피해 계산과 같은 숫자를 쓴다
 function skEffect(k){const s=SKILLS[k],m=skMul(k),p=v=>Math.round(v*100)+'%',o=[];
- if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(s.pow*DMG*m/AWK_UP*s.hits*STORM)} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
+ if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(STORM[moonLv()])} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
  if(s.type==='heal')o.push(`최대 체력의 ${p(s.pow*m)} 회복`);if(s.type==='mercy')o.push(`마음 +${s.pow}%, 보스 +9%`);
  o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
-const skName=k=>awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
+const skName=k=>k==='thousand'&&moonLv()>1?SKILLS[k].lastName:awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
 const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...G.S.slots];
 const skillTp=(k)=>{const s=SKILLS[k];return s.job===G.S.job&&s.job!=='novice'?Math.round(s.tp*.85):s.tp;};
 const allySkills=j=>Object.keys(SKILLS).filter(k=>{const s=SKILLS[k],F=G.S.flags;return s.job===j&&s.lv<=G.S.lv&&(!s.need||F[s.need])&&(!s.until||!F[s.until])&&!(F.solo&&k==='prayer');});
@@ -115,12 +121,12 @@ function learned(m,t,key){if(!t.e.learn)return 1;const L=t.known=t.known||{},p=L
 const retarget=t=>t&&!t.gone?t:foes()[0];
 async function doAction(a){const m=a.m;
  if(a.c===1){const s=SKILLS[a.k];let mul=skMul(a.k)*(a.half||1);if(!foes().length)return;
-  m.pose='cast';B.info=`${m.name}의 ${skName(a.k)}!`;if(m.k==='hero'&&s.job!=='weapon'){const u=G.S.uses;u[a.k]=(u[a.k]||0)+1;if(u[a.k]===AWAKEN_USES)B.awk=a.k;}sfx(s.type==='phys'?'power':'magic');await wait(26);
+  m.pose='cast';B.info=`${m.name}의 ${skName(a.k)}!`;if(m.k==='hero'&&s.job!=='weapon'){const u=G.S.uses;u[a.k]=(u[a.k]||0)+1;if(u[a.k]===AWAKEN_USES&&a.k!=='thousand')B.awk=a.k;}sfx(s.type==='phys'?'power':'magic');await wait(26);
   let jp=1,plus=0;if(s.jackpot){jp=pick([.5,1,1,1.5,1.5,3]);await layer({t:0,update(){if(++this.t%5===0&&this.t<34)sfx('move',1.4);if(this.t===36)sfx(jp>2?'secret':jp<1?'fail':'power');if(this.t>58)this.close();},draw(){const v=this.t<36?[.5,1,1.5,3][(this.t/4|0)%4]:jp;text('x'+v,320,120,{align:'center',size:48,color:v>2?'#ffe27a':v<1?'#8f8bb0':'#fff'});}});}
   if(s.revenge){plus=Math.round((B.took[m.k]||0)*s.revenge);if(plus)popup('되갚기 +'+plus,{x:m.x+60,y:m.y+30,e:{}},'#ffb347');}
   const lit=m.k==='lumi'&&s.type==='mag'&&!B.solo,again=lit&&B.echo;if(lit){B.echo=0;if(B.lampT>0)mul*=LUMI3.lampMag;}
   if(s.type==='phys'||s.type==='mag'){const ts=s.target==='all'?foes():[retarget(a.t)];m.pose='attack';const kn=new Map(ts.map(t=>[t,learned(m,t,a.k)]));const storm=a.k==='thousand'&&awake(a.k);if(a.k==='thousand')await moonOpen(m,ts[0]);
-   if(storm){const t=ts[0];await moonStorm(t);let v=0,cr=0;for(let h=0;h<s.hits;h++){const crit=Math.random()<m.st.crit;cr+=crit;v+=Math.max(1,(m.st.atk*s.pow*DMG*mul/AWK_UP)*kn.get(t)*(crit?1.5:1)*rand(.95,1.05)-t.e.def);}await damage(t,Math.round(v*STORM),cr?'#ffd866':'#fff');await wait(26);} // 여섯 번 몫을 한꺼번에, 각성 전의 두 배로
+   if(storm){const t=ts[0];await moonStorm(t);let v=0,cr=0;for(let h=0;h<s.hits;h++){const crit=Math.random()<m.st.crit;cr+=crit;v+=Math.max(1,(m.st.atk*STORM[moonLv()]/s.hits*mul/skMul(a.k))*kn.get(t)*(crit?1.5:1)*rand(.95,1.05)-t.e.def);}await damage(t,Math.round(v),cr?'#ffd866':'#fff');await wait(26);} // 여섯 번 몫을 한꺼번에
    else for(let h=0;h<(s.hits||1);h++){m.sw=14;for(const t of ts){if(t.gone)continue;const crit=s.type==='phys'&&Math.random()<m.st.crit;B.moon?await moonCut(t,h):fx(s.fx,t);await damage(t,Math.max(1,Math.round((m.st[s.type==='mag'?'mag':'atk']*s.pow*DMG*mul*jp*kn.get(t)+plus)*(crit?1.5:1)*rand(.95,1.05)-(s.pierce?0:t.e.def))),crit?'#ffd866':'#fff');if(s.poison&&!t.gone){t.poison=s.poison;}}await wait(s.hits?B.moon?9:14:4);}if(B.moon)await moonEnd(m);if(s.slow)B.buff.slow=true;}
   // 허수는 회복을 한 사람과 받은 사람을 따로 외운다: 둘 중 하나라도 두 턴 안에 또 나오면 절반
   if(s.type==='heal'){const ts=s.target==='party'?B.party:[a.t],sf=foes().find(f=>f.e.learn),K=B.healMem=B.healMem||{by:{},to:{}},near=v=>v!=null&&B.turn-v<=2,by=near(K.by[m.k]);let weak=0;
@@ -145,27 +151,29 @@ function heal(m,v){if(ruled('seal'))v=Math.round(v/2);m.hp=Math.min(m.st.hp,Math
 function popup(s,t,c){B.pops.push({s:String(s),x:t.x,y:t.y-(t.e.sheet?110:60),c,t:0});}
 const FX={cut:['fx_cut',32,32,4,4],cutx:['fx_cutx',32,32,4,4],boom:['fx_boom',40,40,9,4],thunder:['fx_thunder',20,28,8,6],ice:['fx_ice',32,32,10,4],spark:['fx_spark',30,35,9,4],circle:['fx_circle',32,32,4,5],claw:['fx_claw',32,32,4,4],curve:['fx_curve',32,32,4,4],water:['fx_water',40,33,11,4],spike:['fx_spike',60,48,9,3],flam:['fx_flam',40,30,5,4]};
 // ── 달빛 난무 ── 밤이 내리고 보름달이 뜬다. 다섯 번 스쳐 지나가고, 여섯 번째에 달째로 벤다. 각성하면 붉은 달
-const MOON=[{p:'255,95,180',b:'#ffc2e4',c:'190,220,255',s:'#dfeeff',m:'#f4f8ff',k:'#c3d2ee'},{p:'255,60,150',b:'#ffd6ec',c:'255,120,190',s:'#ffd6ec',m:'#ffd9e6',k:'#e08fb4'}];
+const MOON=[{p:'255,95,180',b:'#ffc2e4',c:'190,220,255',s:'#dfeeff',m:'#f4f8ff',k:'#c3d2ee'},{p:'255,60,150',b:'#ffd6ec',c:'255,120,190',s:'#ffd6ec',m:'#ffd9e6',k:'#e08fb4'},{p:'255,34,52',b:'#ffb0a8',c:'255,60,40',s:'#ffc9b8',m:'#ffcfc0',k:'#e0785f'}]; // 달빛 난무, 달빛 난사, 최종 각성
 const MCUT=[[-.5,-96,20],[.6,92,24],[-1.25,-60,-46],[1.15,64,-40],[.05,-104,-8],[-.62,0,0]]; // 각도, 분신이 나타나는 자리
 const mEase=k=>1-(1-k)**3;
-async function moonOpen(m,t){B.moon={t:0,cy:t.y-(t.e.sheet?80:36),x:t.x,m,T:MOON[awake('thousand')?1:0],cuts:[],bits:[],gh:[],hide:0,split:0,out:0};sfx('spirit',.7);await wait(30);sfx('whoosh',1.3);const M0=B.moon;for(let i=0;i<5;i++)M0.gh.push({x:m.x+i*34,y:m.y-i*13,t:-i*2,d:3});M0.hide=1;await wait(14);}
+async function moonOpen(m,t){B.moon={t:0,cy:t.y-(t.e.sheet?80:36),x:t.x,m,T:MOON[moonLv()],cuts:[],bits:[],gh:[],hide:0,split:0,out:0};sfx('spirit',.7);await wait(30);sfx('whoosh',1.3);const M0=B.moon;for(let i=0;i<5;i++)M0.gh.push({x:m.x+i*34,y:m.y-i*13,t:-i*2,d:3});M0.hide=1;await wait(14);}
 async function moonCut(t,h){const Q=B.moon,last=h===5,[a,dx,dy]=MCUT[h%6];Q.x=t.x;if(last){Q.hush=1;await wait(22);Q.hush=0;Q.split=1;G.shake=16;G.flash=.9;sfx('slash',.6);sfx('impact',.9);}else{sfx('slash',1+h*.09);G.shake=4;Q.gh.push({x:t.x+dx-40,y:Q.cy+dy-40,t:0,d:dx<0?3:2,atk:1});}
  Q.cuts.push({a,t:0,big:last});for(let i=0;i<(last?46:9);i++){const v=rand(1,last?7:4),q=last?a+(Math.random()<.5?0:Math.PI)+rand(-.5,.5):rand(0,6.3);Q.bits.push({x:t.x,y:Q.cy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,l:rand(24,52),r:rand(2,last?7:4)});}await wait(3);}
 // 각성: 스무 번 베고, 선만 남은 채 1초 고요, 그리고 한꺼번에 잘린다
-async function moonStorm(t){const Q=B.moon;Q.tg=t;Q.x=t.x;for(let i=0;i<20;i++){const a=i*2.4+rand(-.25,.25),d=i*2.4+1.2,ox=rand(-46,46),oy=rand(-46,46);Q.cuts.push({a,t:0,keep:1,ox,oy});Q.gh.push({x:t.x+Math.cos(d)*118-40,y:clamp(Q.cy+Math.sin(d)*92,60,250)-40,t:0,d:Math.cos(d)<0?3:2,atk:1});for(let k=0;k<4;k++){const v=rand(1,4),q=rand(0,6.3);Q.bits.push({x:t.x+ox,y:Q.cy+oy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,l:rand(18,34),r:rand(2,4)});}t.shake=6;G.shake=3;sfx('slash',.95+i*.045);await wait(i<4?8:i<10?5:3);}
+async function moonStorm(t){const Q=B.moon;const N=Q.T===MOON[2]?30:20;Q.tg=t;Q.x=t.x;for(let i=0;i<N;i++){Q.ec=(i+1)/N;const a=i*2.4+rand(-.25,.25),d=i*2.4+1.2,ox=rand(-46,46),oy=rand(-46,46);Q.cuts.push({a,t:0,keep:1,ox,oy});Q.gh.push({x:t.x+Math.cos(d)*118-40,y:clamp(Q.cy+Math.sin(d)*92,60,250)-40,t:0,d:Math.cos(d)<0?3:2,atk:1});for(let k=0;k<4;k++){const v=rand(1,4),q=rand(0,6.3);Q.bits.push({x:t.x+ox,y:Q.cy+oy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,l:rand(18,34),r:rand(2,4)});}t.shake=6;G.shake=3;sfx('slash',.95+i*.9/N);await wait(i<4?8:i<10?5:3);}
  await wait(5);t.shake=0;Q.gh=[];Q.hush=1;Q.pose={x:t.x-210,y:Q.cy-20};sfx('whoosh',.45);await wait(44);sfx('ok',1.8);await wait(16); // 칼집에 넣는 소리
- Q.hush=0;Q.split=1;for(const c of Q.cuts){c.keep=0;c.quick=1;c.t=4;}Q.cuts.push({a:MCUT[5][0],t:0,big:1},{a:MCUT[5][0]+1.9,t:-3,big:1});for(let i=0;i<110;i++){const v=rand(2,11),q=rand(0,6.3);Q.bits.push({x:t.x,y:Q.cy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,l:rand(30,64),r:rand(2,8)});}G.shake=26;G.flash=1;sfx('slash',.5);sfx('impact',.6);sfx('power',.8);}
+ Q.hush=0;Q.split=1;for(const c of Q.cuts){c.keep=0;c.quick=1;c.t=4;}Q.cuts.push({a:MCUT[5][0],t:0,big:1},{a:MCUT[5][0]+1.9,t:-3,big:1});if(N>20)Q.cuts.push({a:MCUT[5][0]+.95,t:-6,big:1},{a:MCUT[5][0]-.95,t:-9,big:1});for(let i=0;i<110;i++){const v=rand(2,11),q=rand(0,6.3);Q.bits.push({x:t.x,y:Q.cy,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:0,l:rand(30,64),r:rand(2,8)});}G.shake=26;G.flash=1;sfx('slash',.5);sfx('impact',.6);sfx('power',.8);}
 async function moonEnd(m){const Q=B.moon;if(!Q.split)await moonCut(Q,5);await wait(20);Q.hide=0;Q.pose=null;Q.gh.push({x:m.x,y:m.y,t:0,d:3});sfx('ok',.7);Q.out=1;await wait(20);B.moon=null;}
 function moonTick(Q){Q.t++;for(const k of['cuts','bits','gh'])for(const q of Q[k])q.t++;for(const b of Q.bits){b.x+=b.vx;b.y+=b.vy;b.vx*=.95;b.vy=b.vy*.95+.04;}Q.cuts=Q.cuts.filter(q=>q.keep||q.t<(q.quick?17:40));Q.bits=Q.bits.filter(q=>q.t<q.l);Q.gh=Q.gh.filter(q=>q.t<18);if(Q.split)Q.split++;if(Q.out)Q.out++;}
 // 적 뒤: 밤하늘과 보름달 (마지막 일격에 둘로 갈라진다)
-function moonBack(){const Q=B.moon,T=Q.T,a=clamp(Q.t/20,0,1)*(Q.out?clamp(1-Q.out/20,0,1):1);g.save();g.globalAlpha=a;const s=g.createLinearGradient(0,0,0,330);s.addColorStop(0,'#04061a');s.addColorStop(1,T===MOON[1]?'#3a1238':'#16285a');g.fillStyle=s;g.fillRect(0,0,640,330);
+function moonBack(){const Q=B.moon,T=Q.T,a=clamp(Q.t/20,0,1)*(Q.out?clamp(1-Q.out/20,0,1):1);g.save();g.globalAlpha=a;const s=g.createLinearGradient(0,0,0,330);s.addColorStop(0,'#04061a');s.addColorStop(1,T===MOON[2]?'#40080e':T===MOON[1]?'#3a1238':'#16285a');g.fillStyle=s;g.fillRect(0,0,640,330);
  for(let i=0;i<46;i++){g.globalAlpha=a*(.35+.5*Math.abs(Math.sin(G.t/22+i*1.7)));g.fillStyle=T.s;const q=i%5?2:3;g.fillRect((i*137)%640,(i*71)%300,q,q);}g.globalAlpha=a;
  const X=clamp(Q.x-40,150,490),Y=150+(1-mEase(clamp(Q.t/36,0,1)))*220,R=112,k=Q.split?mEase(clamp(Q.split/34,0,1)):0,A=MCUT[5][0];glow(X,Y,R*2.1,T.c,.5);
- for(const d of k?[-1,1]:[0]){g.save();g.translate(X,Y);if(d){g.rotate(A);g.translate(d*k*16,d*k*22);g.beginPath();g.rect(-R*2,d<0?-R*2:0,R*4,R*2);g.clip();g.rotate(-A);}g.fillStyle=T.m;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.fillStyle=T.k;for(const[x,y,r]of[[-40,-30,20],[28,-52,12],[44,14,24],[-16,42,16],[-62,20,9],[6,-6,10]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.restore();}
+ for(const d of k?[-1,1]:[0]){g.save();g.translate(X,Y);if(d){g.rotate(A);g.translate(d*k*16,d*k*22);g.beginPath();g.rect(-R*2,d<0?-R*2:0,R*4,R*2);g.clip();g.rotate(-A);}g.fillStyle=T.m;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.fillStyle=T.k;for(const[x,y,r]of[[-40,-30,20],[28,-52,12],[44,14,24],[-16,42,16],[-62,20,9],[6,-6,10]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  if(T===MOON[2]&&Q.ec){const e=Q.ec;if(e<1){g.beginPath();g.arc(0,0,R+1,0,7);g.clip();}g.fillStyle='#050208';g.beginPath();g.arc((1-e)*R*2,-(1-e)*R*.5,e<1?R+2:R-3,0,7);g.fill();if(e>=1){for(const[w,al]of[[22,.18],[12,.4],[5,1]]){g.globalAlpha=a*al;g.strokeStyle=w>5?`rgb(${T.c})`:'#ffd0b8';g.lineWidth=w+Math.sin(G.t/6)*w*.12;g.beginPath();g.arc(0,0,R,0,7);g.stroke();}g.globalAlpha=a;}}
+  g.restore();}
  g.fillStyle=`rgba(${T.c},.10)`;for(let i=0;i<4;i++){const x=((i*230+G.t*(.5+i*.2))%900)-200;g.fillRect(x|0,196+i*26,240,8);}g.restore();}
 // 적 앞: 분신, 초승달 모양 칼자국, 달 조각
 function moonFront(){const Q=B.moon,T=Q.T,img=imgOf(Q.m.k);if(Q.hush){g.fillStyle='rgba(0,0,8,.55)';g.fillRect(0,0,640,322);}
- for(const q of Q.gh){if(q.t<0)continue;const k=1-q.t/18;actor(img,q.d,q.atk?4:G.t%8<4?1:3,q.x+(q.atk?(q.d===3?1:-1)*mEase(q.t/18)*46:0),q.y,5,{alpha:k*.9,filter:T===MOON[1]?'grayscale(1) sepia(1) hue-rotate(280deg) saturate(2.6) brightness(1.4)':'grayscale(1) sepia(1) hue-rotate(180deg) saturate(1.5) brightness(1.9)'});}
+ for(const q of Q.gh){if(q.t<0)continue;const k=1-q.t/18;actor(img,q.d,q.atk?4:G.t%8<4?1:3,q.x+(q.atk?(q.d===3?1:-1)*mEase(q.t/18)*46:0),q.y,5,{alpha:k*.9,filter:T!==MOON[0]?'grayscale(1) sepia(1) hue-rotate('+(T===MOON[2]?318:280)+'deg) saturate(2.6) brightness(1.4)':'grayscale(1) sepia(1) hue-rotate(180deg) saturate(1.5) brightness(1.9)'});}
  if(Q.pose)actor(img,2,0,Q.pose.x,Q.pose.y,5,{filter:'brightness(1.15)'});
  g.save();g.beginPath();g.rect(0,0,640,322);g.clip();
  for(const c of Q.cuts){if(c.t<0)continue;const L=c.big?430:185,o=mEase(clamp(c.t/(c.big?7:6),0,1)),f0=1-clamp((c.t-6)/(c.keep||c.quick?11:34),0,1),f=c.keep?Math.max(.22,f0):f0;g.save();g.translate(Q.x+(c.ox||0),Q.cy+(c.oy||0));g.rotate(c.a);for(const[w,col,al]of[[c.big?52:40,`rgb(${T.p})`,.55],[c.big?28:24,`rgb(${T.p})`,.9],[c.big?8:7,'#ffe6f4',1]]){g.globalAlpha=al*(c.keep?Math.max(.75,f):f);g.fillStyle=col;const x0=-L,x1=-L+2*L*o,W=w*(c.keep?.07+.93*f0:c.quick?.5*f:.35+.65*f);g.beginPath();g.moveTo(x0,0);g.quadraticCurveTo((x0+x1)/2,-W*(c.big?1:2.1),x1,0);g.quadraticCurveTo((x0+x1)/2,c.big?W:-W*.7,x0,0);g.fill();}g.restore();}
@@ -237,7 +245,8 @@ async function endWin(){const S=G.S;G.lastHits=B.hits;B.mode='act';for(const m o
  await note(`싸움이 끝났다! 경험치 ${ex}, ${go}골드.`+(Object.keys(got).length?'\n전리품: '+Object.entries(got).map(([k,n])=>`${MATS[k]} x${n}`).join(', '):''));
  if(Math.random()<.08*B.foes.length&&!B.foes[0].e.boss){S.items.ward=(S.items.ward||0)+1;await note('강화 보호권을 주웠다!');}
  if(bk){S.books[bk]=1;sfx('secret');await note(`스킬북 "${SKILLS[bk].name}"을 얻었다!\n메뉴의 스킬에서 배울 수 있다.`);}
- if(B.awk){sfx('power');G.flash=1;await note(SKILLS[B.awk].awkName?`${SKILLS[B.awk].name}가 각성해 "${SKILLS[B.awk].awkName}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`:`${SKILLS[B.awk].name}이(가) 각성했다! 위력이 크게 올랐다!`.replace('이(가)',(SKILLS[B.awk].name.charCodeAt(SKILLS[B.awk].name.length-1)-44032)%28?'이':'가'));}
+ if(B.awk){sfx('power');G.flash=1;await note(`${SKILLS[B.awk].name}이(가) 각성했다! 위력이 크게 올랐다!`.replace('이(가)',(SKILLS[B.awk].name.charCodeAt(SKILLS[B.awk].name.length-1)-44032)%28?'이':'가'));}
+ await noHitWin();
  while(S.lv<MAX_LV&&S.exp>=expNext(S.lv)){S.exp-=expNext(S.lv);S.lv++;S.pts+=2;healAll();sfx('level');await note((`레벨 ${S.lv}(이)가 되었다! 체력이 모두 회복되었다.`+(solo()?'':'\n스킬 점수 2점을 얻었다. 메뉴(C)에서 스킬을 배우자!')).replace('(이)가',[1,3,6,7,8,0].includes(S.lv%10)?'이':'가'));
   if(S.lv===3&&S.job==='novice')await note('이제 전직할 수 있다!\n마을의 빨간 지붕 도장으로 스승님을 찾아가자.');if(S.lv===8&&S.flags.lumi)await note('루미가 새 스킬 "모두의 기도"를 익혔다!');if(S.lv===18&&S.flags.dori)await note('도리가 새 스킬 "모두 내 뒤로!"를 익혔다!');}
  await fadeTo(1);return'win';}
