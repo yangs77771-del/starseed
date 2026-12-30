@@ -77,7 +77,7 @@ OBJ.pinkRound=OBJ.round;
 // ── 문: 조건을 채울 때까지 막힌 길 ──
 function setDoor(){const d=M.door;if(!d)return;paint(M,'block',d.x,d.y,d.w,d.h);M.spots.push({x:d.x,y:d.y,w:d.w,h:d.h,door:1,run:d.run});}
 function openDoor(){const d=M.door;if(!d)return;for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)M.block[(d.y+j)*M.w+d.x+i]=0;M.spots=M.spots.filter(s=>!s.door);M.door=null;G.shake=10;sfx('impact',.8);}
-function drawDoor(cx,cy){const d=M.door;if(!d||d.hide)return;const x=d.x*TS-cx,y=(d.y-1)*TS-cy,w=d.w*TS;g.fillStyle='#231a38';g.fillRect(x,y,w,TS*2);for(let i=0;i<d.w;i++){g.fillStyle=M.id==='vault'?'rgba(150,210,255,.45)':'#6a4a34';g.fillRect(x+i*TS+3,y+4,TS-6,TS*2-8);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+i*TS+8,y+8,6,TS*2-18);}star(x+w/2,y+TS,12,'#ffd866');}
+function drawDoor(cx,cy){const d=M.door;if(!d||d.hide)return;const x=d.x*TS-cx,y=(d.y-1)*TS-cy,w=d.w*TS;g.fillStyle='#231a38';g.fillRect(x,y,w,TS*2);for(let i=0;i<d.w;i++){g.fillStyle=M.id==='vault'||d.wet?'rgba(150,210,255,.45)':'#6a4a34';g.fillRect(x+i*TS+3,y+4,TS-6,TS*2-8);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+i*TS+8,y+8,6,TS*2-18);}star(x+w/2,y+TS,12,'#ffd866');}
 // ── 지금 할 일 ──
 function objective2(){const F=G.S.flags;if(F.ch2end)return F.gacha?'2장 끝! 3장을 기다리기':'뒷골목의 뽑기 기계 조사하기';if(F.mung)return'그믐 뭉치 마주하기';if(F.ink)return'등불 마루에서 주인 만나기';if(F.shelves)return'창고 안쪽으로 들어가기';if(F.dori)return M&&M.id==='vault'?'기억 병 세 개를 제자리에':'야시장 북쪽 기억 창고로';if(F.stolen)return'동쪽 뒷골목으로 도둑 쫓기';if(F.scale)return'야시장 둘러보기';if(F.momMet)return'마을 우물 들여다보기';if(F.ch2)return'루미의 고향, 달무리 마을로';return'서쪽 고갯길로 가기 (2장)';}
 // ── 1. 산 너머로 ──

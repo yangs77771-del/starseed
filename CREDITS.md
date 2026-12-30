@@ -16,3 +16,6 @@
 2장의 저울이·꽝이·기억 병·솥뚜껑·0% 검·먹물 붓 그림은 `tools/prepare_ch2.py`로 직접 그렸다. 뭉치, 먹물이, 도리와 그 밖의 2장 캐릭터·몬스터·음악은 Ninja Adventure 자료이고, 일부는 색만 바꿨다.
 
 연습 더미 그림은 `tools/draw_dummy.py`로 직접 그렸다.
+
+3장(물 아래)의 새 몬스터·노래(under, coast, tower, mirror, sunny)는 Ninja Adventure 팩이고, 쨍쨍이·등대·배 그림은 `tools/prepare_ch3.py`로 직접 그리거나 고쳤다.
+접속자 수는 EMQX의 무료 공개 MQTT 서버(broker.emqx.io)를 쓴다. 무작위 글자 8개만 보낸다.

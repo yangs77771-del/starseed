@@ -74,8 +74,8 @@ function layer(l){return new Promise(r=>{l.close=v=>{const i=G.layers.indexOf(l)
 async function script(f){G.busy++;try{return await f();}finally{G.busy--;}}
 async function fadeTo(v,n=18){const a=G.fade;for(let i=1;i<=n;i++){G.fade=a+(v-a)*i/n;await wait(1);}}
 // ── 대화 ──
-const SPEAK={하루:()=>JOBS[G.S.job].img,루미:()=>'lumi',촌장:()=>'elder',스승:()=>'master',상인:()=>'shop',여관주인:()=>'inn',꼬마:()=>'kid',쿵쿵이:()=>'boss',대장장이:()=>'smith',꿀꺽이:()=>'frog',붉은날개:()=>'tengu',별그림자:()=>'shade',허수:()=>'scare','???':()=>'lumi','연습 더미':()=>'dummy',도리:()=>'dori','가면 쓴 아이':()=>'dori','루미 엄마':()=>'mom','빵집 주인':()=>'mom',뭉치:()=>'mung','그믐 뭉치':()=>'gmung',저울이:()=>'scale',먹물이:()=>'ink',꽝이:()=>'gacha',낚시꾼:()=>'fisher',악사:()=>'bard',할머니:()=>'gran','찻집 주인':()=>'tea',손님:()=>'guest'};
-const PITCH={쿵쿵이:.6,허수:.8,'연습 더미':1.25,루미:1.3,도리:1.5,'가면 쓴 아이':1.5,뭉치:.62,'그믐 뭉치':.5,저울이:1.1,먹물이:.72,꽝이:1.7,'루미 엄마':1.15,'빵집 주인':1.15,할머니:.9};
+const SPEAK={하루:()=>JOBS[G.S.job].img,루미:()=>'lumi',촌장:()=>'elder',스승:()=>'master',상인:()=>'shop',여관주인:()=>'inn',꼬마:()=>'kid',쿵쿵이:()=>'boss',대장장이:()=>'smith',꿀꺽이:()=>'frog',붉은날개:()=>'tengu',별그림자:()=>'shade',허수:()=>'scare','???':()=>'lumi','연습 더미':()=>'dummy',도리:()=>'dori','가면 쓴 아이':()=>'dori','루미 엄마':()=>'mom','빵집 주인':()=>'mom',뭉치:()=>'mung','그믐 뭉치':()=>'gmung',저울이:()=>'scale',먹물이:()=>'ink',꽝이:()=>'gacha',낚시꾼:()=>'fisher',악사:()=>'bard',할머니:()=>'gran','찻집 주인':()=>'tea',손님:()=>'guest','비친 하루':()=>'mharu','비친 도리':()=>'mdori',쨍쨍이:()=>'jjaeng'};
+const PITCH={쿵쿵이:.6,허수:.8,'연습 더미':1.25,루미:1.3,도리:1.5,'가면 쓴 아이':1.5,뭉치:.62,'그믐 뭉치':.5,저울이:1.1,먹물이:.72,꽝이:1.7,'루미 엄마':1.15,'빵집 주인':1.15,할머니:.9,'비친 하루':.7,'비친 도리':1.1,쨍쨍이:1.6,'루미 아빠':.75,일지:.75};
 function say(who,str,o={}){const face=who&&SPEAK[who]?SPEAK[who]()+'_face':null;const tx=face?134:34,lines=wrap(str,600-(face?100:0)-20);
  const pages=[];for(let i=0;i<lines.length;i+=who?3:4)pages.push(lines.slice(i,i+(who?3:4)));
  let p=0,n=0,t=0;const y0=o.top?12:328;

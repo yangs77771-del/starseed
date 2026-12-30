@@ -126,12 +126,12 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
  for(const o of M.objs){if(o.n==='gachaoff'){const x=o.x*TS-cx+48,y=o.y*TS-cy;L.push([o.b,()=>{const i=IMG.gachaoff,s=2.2,on=tickets()===3&&!G.S.flags.gacha;if(on)glow(x,y+80,60+Math.sin(G.t/14)*12,'255,138,224');g.drawImage(i,x-i.width*s/2,y+144-i.height*s,i.width*s,i.height*s);}]);continue;}const q=OBJ[o.n],dx=o.x*TS-cx,dy=o.y*TS-cy;if(dx>640||dy>480||dx+q[3]*TS<0||dy+q[4]*TS<0)continue;
   L.push([o.b,()=>{g.drawImage(IMG[q[0]],q[1]*16,q[2]*16,q[3]*16,q[4]*16,dx,dy,q[3]*TS,q[4]*TS);
    if(o.stone){const on=G.S.flags['stone'+o.stone]||G.S.flags.gate;glow(dx+24,dy+4,on?80+Math.sin(G.t/20)*8:0,'130,210,255');star(dx+24,dy,on?15:10,on?'#a8e4ff':'#5b5870');}
-   if(o.n==='pillar'){const on=G.S.flags.ending||M.id==='moon';glow(dx+24,dy+4,on?120+Math.sin(G.t/20)*12:0,'255,226,120');star(dx+24,dy+2+(on?Math.sin(G.t/25)*4:0),on?17:12,on?'#ffe27a':'#5b5870');}
+   if(o.n==='pillar'){const on=M.id==='under'?G.S.flags.starlit:G.S.flags.ending||M.id==='moon';glow(dx+24,dy+4,on?120+Math.sin(G.t/20)*12:0,'255,226,120');star(dx+24,dy+2+(on?Math.sin(G.t/25)*4:0),on?17:12,on?'#ffe27a':'#5b5870');}
    if(LAMPS[o.n]&&!(G.S.flags.ch2end&&o.n==='lampR'))glow(dx+24,dy+22,54+Math.sin(G.t/16+o.x)*6,LAMPS[o.n],.42);
    if(o.n==='saveStatue')glow(dx+48,dy+36,46+Math.sin(G.t/18)*7,'130,225,255');}]);}
  const shadow=(x,y,w=30)=>{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x+24-cx,y+45-cy,w/2,6,0,0,7);g.fill();};
  const wr=(on,s)=>on?(s/14|0)%4:0;
- L.push([P.y+TS,()=>{shadow(P.x,P.y);actor(JOBS[G.S.job].img,P.dir,wr(P.moving,P.step),P.x-cx,P.y-cy,Z);}]);
+ L.push([P.y+TS,()=>{shadow(P.x,P.y);actor(imgOf(crew()[0]),P.dir,wr(P.moving,P.step),P.x-cx,P.y-cy,Z);}]);
  crew().slice(1).forEach((k,i)=>{const tr=P.trail[13+i*13];if(tr)L.push([tr[1]+TS-1-i,()=>{shadow(tr[0],tr[1]);actor(k,tr[2],wr(P.moving,P.step),tr[0]-cx,tr[1]-cy,Z);}]);});
  for(const n of M.npcs)if(n)L.push([(n.y+1)*TS,()=>{if(n.big){drawSheet(ENEMIES[n.sheet],n.x*TS-cx,(n.y+1)*TS-cy,3);return;}shadow(n.x*TS,n.y*TS);actor(n.img,n.dir||0,0,n.x*TS-cx,n.y*TS-cy+(G.t%80<40?0:-1),Z);}]);
  for(const f of M.foes)L.push([f.y+TS,()=>{shadow(f.x,f.y);const e=ENEMIES[f.ids[0]];actor(e.img,f.dir,(f.t/9|0)%4,f.x-cx,f.y-cy-(e.fly?12+Math.sin(f.t/9)*4:0),Z);if(f.alert>1)text('!',f.x-cx+24,f.y-cy-32,{align:'center',color:'#ff5a5a'});}]);
@@ -141,14 +141,16 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
  if(M.door)L.push([(M.door.y+1)*TS,()=>drawDoor(cx,cy)]);
  if(M.id==='temple'&&!G.S.flags.gate)L.push([10*TS,()=>{const x=17*TS-cx,y=8*TS-cy;g.fillStyle='#2b2438';g.fillRect(x,y,6*TS,2*TS);for(let i=0;i<6;i++){g.fillStyle=i%2?'#6f6078':'#7d6d86';g.fillRect(x+i*TS+3,y+4,TS-6,2*TS-8);}for(let i=0;i<3;i++)star(x+(1.5+i*1.5)*TS,y+TS,12,G.S.flags['stone'+(i+1)]?'#a8e4ff':'#3d3550');}]);
  L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
+ if(M.mul){g.globalCompositeOperation='multiply';g.fillStyle=M.mul;g.fillRect(0,0,640,480);g.globalCompositeOperation='source-over';}
  if(M.dark){g.fillStyle=M.tint||'rgba(22,20,72,.38)';g.fillRect(0,0,640,480);g.globalCompositeOperation='screen';glow(P.x+24-cx,P.y+24-cy,150,'120,110,190',.35);g.globalCompositeOperation='source-over';
   for(let i=0;i<16;i++){const x=((i*173+G.t*.3+Math.sin(G.t/60+i)*30-cx*.8)%680+680)%680-20,y=((i*97+Math.sin(G.t/45+i*2)*24-cy*.8)%520+520)%520-20;g.fillStyle=`rgba(190,255,150,${.35+.35*Math.sin(G.t/20+i*3)})`;g.fillRect(x|0,y|0,4,4);}}
+ if(M.rain)drawUnder(cx,cy);
  if(M.title>0&&!G.layers.length){g.globalAlpha=clamp(M.title/30,0,1);box(200,20,240,54);text(M.name,320,35,{align:'center'});g.globalAlpha=1;}}
 function glow(x,y,r,c,a=.5){if(r<=0)return;const q=g.createRadialGradient(x,y,2,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
 function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.fill();}
 // ───── 마을 사람들과 이야기 ─────
 // 지금 할 일 (메뉴에 표시)
-function objective(){const S=G.S,F=S.flags;if(F.ending)return objective2();if(F.shade)return'마을 촌장에게 돌아가기';if(F.boss)return'별그림자와 마주하기';if(F.tengu)return'공터에서 쿵쿵이 만나기';if(F.gate)return'유적의 지킴이 만나기';if(F.lumi)return M&&M.id==='temple'?'별기둥 세 개 밝히기':'북쪽 별지기 유적으로';if(F.frog)return'잊힌 마을 조사하기';if(!F.crafted)return'대장간에서 무기 만들기';return'달그림자 숲 북쪽으로';}
+function objective(){const S=G.S,F=S.flags;if(F.solo)return objective3();if(F.ending)return objective2();if(F.shade)return'마을 촌장에게 돌아가기';if(F.boss)return'별그림자와 마주하기';if(F.tengu)return'공터에서 쿵쿵이 만나기';if(F.gate)return'유적의 지킴이 만나기';if(F.lumi)return M&&M.id==='temple'?'별기둥 세 개 밝히기':'북쪽 별지기 유적으로';if(F.frog)return'잊힌 마을 조사하기';if(!F.crafted)return'대장간에서 무기 만들기';return'달그림자 숲 북쪽으로';}
 async function elderTalk(){const S=G.S,F=S.flags;
  if(F.shade&&!F.ending)return endingScene();
  if(F.ending&&F.memo==='elder'&&!F.ch2end)return say('촌장','하루야, 왜 그렇게 빤히 보느냐? ...누구세요, 라니? 허허, 농담도 참.');
@@ -163,7 +165,7 @@ async function innTalk(){await say('여관주인','어서 와! 얼굴이 피곤�
 async function kidTalk(){await say('꼬마',pick(['나쁜 공격을 아슬아슬하게 피하면 TP가 찬대! 우리 형이 그랬어!','숲 너머에서 수상한 여자애를 봤다는 소문이 있어. 별씨앗을 찾고 있대!','같은 말만 계속하면 몬스터도 지루해한대. 나도 그래!','스킬을 쉰 번 쓰면 각성한대! 멋지다!','파란 빛은 가만히 있으면 안 아프대. 진짜로!','전직은 몇 번이든 다시 할 수 있대. 배운 스킬도 안 사라진대!','포자돌이는 모자 칭찬을 엄청 좋아해. 진짜야!','X 키를 누르고 걸으면 달릴 수 있어! 슈우웅!','잊힌 마을에 빈 막대기가 서 있대. 밤마다 숫자 세는 소리가 난대... 으으.']));}
 const WARPS={village:['별마루 마을',17,15],forest:['달그림자 숲',37,7],ruins:['잊힌 마을',4,17],temple:['별지기 유적',15,18],lair:['쿵쿵이의 공터',12,12]};
 async function saveTalk(){const S=G.S;S.flags['w_'+M.id]=1;sfx('heal');healAll();save();await say('','푸른 구슬의 빛이 온몸을 감싼다.\n체력이 모두 회복되고, 모험이 저장되었다.');
- const ks=Object.keys(WARPS).filter(k=>S.flags['w_'+k]&&k!==M.id);if(!ks.length)return;const i=await choose([{label:'그만두기'},...ks.map(k=>({label:WARPS[k][0],desc:'다른 석상으로 순간 이동한다.'}))],{x:330,y:130,w:296});if(i<1)return;
+ const ks=Object.keys(WARPS).filter(k=>S.flags['w_'+k]&&k!==M.id&&!!WARPS[k][3]===solo());if(!ks.length)return;const i=await choose([{label:'그만두기'},...ks.map(k=>({label:WARPS[k][0],desc:'다른 석상으로 순간 이동한다.'}))],{x:330,y:130,w:296});if(i<1)return;
  const [,x,y]=WARPS[ks[i-1]];sfx('spirit');await fadeTo(1);enterMap(ks[i-1],x,y,0);await fadeTo(0);}
 async function stoneTouch(n){const F=G.S.flags;if(F.gate||F['stone'+n])return say('','별기둥이 푸르게 빛나고 있다.');const need=!F.stone1?1:!F.stone2?2:3;
  if(n===need){F['stone'+n]=1;sfx('secret');G.flash=.6;await say('',`별기둥에 빛이 돌아왔다! (${n}/3)`);if(n===3){F.gate=1;G.shake=14;sfx('impact',.7);await wait(40);paint0(17,9,6,1);M.spots=M.spots.filter(s=>s.y!==9);await say('','쿠구구궁... 어딘가에서 돌문이 열렸다!');}save();}
