@@ -10,13 +10,15 @@ const GIFTS={
  it:['회복 아이템 10개씩',S=>{addAll(S.items,['bread','stew','candy','feather'],10);return'빵, 스튜, 별사탕, 부활의 깃털 10개씩';}],
  wd:['강화 보호권 20개',S=>{addAll(S.items,['ward'],20);return'강화 보호권 20개';}],
  mt:['재료 30개씩',S=>{addAll(S.mats,Object.keys(MATS),30);return'모든 재료 30개씩';}],
+ sp:['스킬 점수 +10',S=>{S.pts+=10;return'스킬 점수 10점';}],
+ br:['그냥 빵 하나',S=>{addAll(S.items,['bread'],1);return'그냥 빵 하나';}],
  gd:['골드 +5000',S=>{S.gold+=5000;return'골드 5000';}],
  ac:['장신구 꾸러미',()=>{for(const k of['cloak','charm','brooch'])gain(k);return'튼튼한 망토, 달빛 부적, 별 브로치';}],
 };
 const giftMake=ks=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('')+'-'+ks.join('.');
 const giftLink=code=>'https://yangs77771-del.github.io/starseed/?gift='+code;
 // 링크나 코드에서 아는 선물만 꺼낸다. 모르는 것이 하나라도 있으면 받지 않는다
-function giftRead(t){const m=/(?:^|gift=|\s)([a-z0-9]{8})-([a-z]{2}(?:\.[a-z]{2}){0,9})(?:$|[\s&#])/.exec(String(t).trim());if(!m)return null;const ks=m[2].split('.');return ks.every(k=>Object.hasOwn(GIFTS,k))?{id:m[1],ks,code:m[1]+'-'+m[2]}:null;}
+function giftRead(t){const m=/(?:^|gift=|\s)([a-z0-9]{8})-([a-z]{2}(?:\.[a-z]{2}){0,11})(?:$|[\s&#])/.exec(String(t).trim());if(!m)return null;const ks=m[2].split('.');return ks.every(k=>Object.hasOwn(GIFTS,k))?{id:m[1],ks,code:m[1]+'-'+m[2]}:null;}
 const giftBox=v=>{try{if(v===undefined)return localStorage.getItem('starseed_gift');v?localStorage.setItem('starseed_gift',v):localStorage.removeItem('starseed_gift');}catch(e){}return null;};
 async function giftOpen(f){const S=G.S,got=S.flags.gifts||[];if(got.includes(f.id)){giftBox('');return say('','이미 받은 선물이다.');}
  sfx('secret');await say('','선물이 도착했다!\n'+f.ks.map(k=>GIFTS[k][0]).join(', '));const c=await choose([{label:'받는다'},{label:'나중에'}],{x:210,y:200,w:220});if(c!==0)return;

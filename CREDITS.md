@@ -18,4 +18,4 @@
 연습 더미 그림은 `tools/draw_dummy.py`로 직접 그렸다.
 
 3장(물 아래)의 새 몬스터·노래(under, coast, tower, mirror, sunny)는 Ninja Adventure 팩이고, 쨍쨍이·등대·배 그림은 `tools/prepare_ch3.py`로 직접 그리거나 고쳤다.
-접속자 수는 EMQX의 무료 공개 MQTT 서버(broker.emqx.io)를 쓴다. 무작위 글자 8개만 보낸다.
+접속자 수는 EMQX의 무료 공개 MQTT 서버(broker.emqx.io)를 쓴다. 무작위 글자 8개, 게임 별명, 레벨, 게임 속 장소만 보낸다.
