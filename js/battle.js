@@ -20,7 +20,7 @@ function stats(k){const S=G.S,l=S.lv-1,c=Math.max(0,...S.acc.map(a=>GEAR[a].def|
  const b=worn('brooch')?8:0,F=S.flags;return{hp:Math.round((44+l*8)*H*(F.solo?LUMI3.hp:1)),atk:8+l*1.8+b,mag:(12+l*2.5+b+(F.staff?LUMI3.staff:0))*(F.starlit?LUMI3.awake:1),def:1+l*.8+c,crit:.05+cr};}
 function healAll(){for(const k in HPK)G.S[HPK[k]]=stats(k).hp;}
 function healClamp(){for(const k in HPK)G.S[HPK[k]]=Math.min(G.S[HPK[k]],stats(k).hp);}
-const AWK_UP=1.3,STORM=2; // 각성 배율, 각성 달빛 난무는 각성 전의 몇 배인가
+const AWK_UP=1.3,STORM=1.5; // 각성 배율, 달빛 난사는 각성 전의 몇 배인가
 const skDesc=k=>k==='thousand'&&awake(k)?'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.':SKILLS[k].desc;
 const ALLY={lumi:1,dori:1}; // 동료 스킬은 강화와 각성이 없다
 const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
