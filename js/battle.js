@@ -22,14 +22,18 @@ function healAll(){for(const k in HPK)G.S[HPK[k]]=stats(k).hp;}
 function healClamp(){for(const k in HPK)G.S[HPK[k]]=Math.min(G.S[HPK[k]],stats(k).hp);}
 const AWK_UP=1.3,STORM=[0,12,20]; // 각성 배율, 달빛 난사 1200%와 최종 각성 2000% (강화와 직업에 상관없이 고정)
 // 달빛 난무의 각성은 횟수가 아니라 히든보스 노히트로 얻는다. 꽝이면 달빛 난사, 다섯 모두면 최종 각성 (hid4, hid5는 4장과 5장에서 만들 자리)
-const HIDDEN=['scare','gacha','miru','hid4','hid5'],moonLv=()=>G.S.moon||0,nhCount=()=>HIDDEN.filter(k=>(G.S.nh||{})[k]).length;
-function giveMoon(n){const S=G.S,k='thousand';S.moon=Math.max(n,S.moon||0);S.ranks[k]=Math.max(1,S.ranks[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return skName(k);}
-const awakeInfo=k=>k!=='thousand'?(awake(k)?`각성 완료! 위력 ${AWK_UP}배`:`각성까지 ${AWAKEN_USES-(G.S.uses[k]||0)}번 (전투에서 사용)`):moonLv()>1?'최종 각성 완료!':moonLv()?(legendLost()?'최종 각성: 전설은 이루어지지 않는다. 한 명이 곁에 없다.':`최종 각성: 다섯을 모두 살리고, 모두 노히트 (${nhCount()}/${HIDDEN.length})`):`각성: ${G.S.flags.gachaSeen||G.S.flags.gacha?'꽝이를':'2장 히든보스를'} 한 대도 안 맞고 이기기`;
+const HIDDEN=['scare','gacha','miru','hid4','hid5'],moonMax=()=>G.S.moon||0,moonLv=()=>Math.min(G.S.moonUse??9,moonMax()),nhCount=()=>HIDDEN.filter(k=>(G.S.nh||{})[k]).length;
+function giveMoon(n){const S=G.S,k='thousand';S.moon=Math.max(n,S.moon||0);delete S.moonUse;S.ranks[k]=Math.max(1,S.ranks[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return skName(k);}
+const awakeInfo=k=>k!=='thousand'?(awake(k)?`각성 완료! 위력 ${AWK_UP}배`:`각성까지 ${AWAKEN_USES-(G.S.uses[k]||0)}번 (전투에서 사용)`):moonMax()>1?'최종 각성 완료!':moonMax()?(legendLost()?'최종 각성: 전설은 이루어지지 않는다. 한 명이 곁에 없다.':`최종 각성: 다섯을 모두 살리고, 모두 노히트 (${nhCount()}/${HIDDEN.length})`):`각성: ${G.S.flags.gachaSeen||G.S.flags.gacha?'꽝이를':'2장 히든보스를'} 한 대도 안 맞고 이기기`;
 // 전설의 조건: 다섯 모두 노히트, 그리고 아무도 쓰러뜨리지 않기 (이야기 플래그 이름이 보스 id와 같다)
 const sparedAll=now=>HIDDEN.every(k=>G.S.flags[k]==='friend'||k===now&&G.lastSpared),legendLost=()=>HIDDEN.some(k=>G.S.flags[k]==='win');
-async function noHitWin(){const S=G.S,id=B.foes[0].id;if(B.hits||B.cheat||!HIDDEN.includes(id))return;const first=!(S.nh||{})[id],was=moonLv();S.nh={...S.nh,[id]:1};if(first){sfx('secret');G.flash=.8;await note(`노히트! ${B.foes[0].name}에게 한 대도 맞지 않았다!\n히든보스 노히트 기록: ${nhCount()}/${HIDDEN.length}`);}
+async function noHitWin(){const S=G.S,id=B.foes[0].id;if(B.hits||B.cheat||!HIDDEN.includes(id))return;const first=!(S.nh||{})[id],was=moonMax();S.nh={...S.nh,[id]:1};if(first){sfx('secret');G.flash=.8;await note(`노히트! ${B.foes[0].name}에게 한 대도 맞지 않았다!\n히든보스 노히트 기록: ${nhCount()}/${HIDDEN.length}`);}
  const n=nhCount()===HIDDEN.length&&sparedAll(G.rematch?'':id)?2:S.nh.gacha?1:0;if(n<=was)return;const nm=giveMoon(n);sfx('power');G.flash=1;G.shake=10;await note(n>1?`달이 완전히 가려졌다...\n최종 각성! "${nm}" 스킬을 얻었다!`:`달빛 난무가 각성해 "${nm}"가 되었다!\n스무 번 베고, 마지막에 한꺼번에 터진다!`);if(!S.slots.includes('thousand'))await note('스킬 칸이 꽉 찼다. 메뉴의 "스킬"에서 바꿔 끼우자.');}
 const skDesc=k=>k==='thousand'&&awake(k)?(moonLv()>1?'이겨 온 다섯의 힘으로 달을 가리고, 세상째 가른다.':'스무 번 스쳐 베고, 고요해진 뒤 단숨에 가른다.'):SKILLS[k].desc;
+// 각성한 달빛 난무는 ◀ ▶로 모습을 고른다 (0 달빛 난무, 1 달빛 난사, 2 개기월식). 얻은 단계(moon)는 그대로, 고른 것(moonUse)만 바뀐다
+function moonTurn(d){const n=moonMax()+1;G.S.moonUse=(moonLv()+d+n)%n;sfx('move',1+moonLv()*.2);}
+const pickForm=()=>layer({tapAt(a,b){if(b<370)return;if(a<200)hit.left=true;else if(a>440)hit.right=true;else hit.ok=true;},update(){if(hit.left)moonTurn(-1);else if(hit.right)moonTurn(1);else if(hit.ok){sfx('ok');this.close(1);}else if(hit.no){sfx('cancel');this.close(-1);}},
+ draw(){const u=Math.sin(G.t/8)*4,k='thousand',n=moonMax()+1;text('◀',150-u,388,{color:'#ffb347'});text('▶',474+u,388,{color:'#ffb347'});text(skName(k),320,384,{align:'center',color:['#fff','#ff9fd0','#ffd866'][moonLv()]});for(let i=0;i<n;i++){g.fillStyle=i===moonLv()?'#ffd866':'#4b4570';g.fillRect(320-n*9+i*18+4,416,10,5);}text(skDesc(k),34,434,{small:1,color:'#b9b5d8'});text(skEffect(k),34,456,{small:1,color:'#ffd866'});}});
 const ALLY={lumi:1,dori:1,star4:1}; // 동료 스킬은 강화와 각성이 없다
 const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
 const awake=k=>k==='thousand'?moonLv()>0:(G.S.uses[k]||0)>=AWAKEN_USES&&!ALLY[SKILLS[k].job];
@@ -108,7 +112,7 @@ async function commandPhase(){const plan=[];let ms=alive();B.mode='menu';
   const a={m,c,tp0:B.tp};
   if(c===0){a.t=await pickFoe();if(!a.t)continue;}
   if(c===1){const ks=m.k==='hero'?heroSkills():allySkills(m.k);if(!ks.length){await note('장착한 스킬이 없다. 메뉴(C)의 스킬에서 장착하자.');continue;}
-   const j=await bmenu(ks.map(k=>({label:skName(k),color:SKILLS[k].job==='weapon'?'#9fe0ff':null,right:'TP '+skillTp(k)+'%',off:skillTp(k)>B.tp,desc:skDesc(k)+'\n'+skEffect(k)})));if(j<0)continue;a.k=ks[j];const s=SKILLS[a.k];
+   const j=await bmenu(ks.map(k=>({label:skName(k),color:SKILLS[k].job==='weapon'?'#9fe0ff':null,right:'TP '+skillTp(k)+'%',off:skillTp(k)>B.tp,desc:skDesc(k)+'\n'+skEffect(k)})));if(j<0)continue;a.k=ks[j];const s=SKILLS[a.k];if(a.k==='thousand'&&moonMax()&&await pickForm()<0)continue;
    if(s.target==='enemy'){a.t=await pickFoe();if(!a.t)continue;}if(s.target==='ally'){a.t=await pickAlly();if(!a.t)continue;}B.tp-=skillTp(a.k);}
   if(c===2){a.t=await pickFoe();if(!a.t)continue;const L=[{label:'살펴보기'},...(a.t.mercy>=100?[{label:'친구가 되기',color:'#ffe27a',desc:'싸움을 끝내고 친구가 된다!'}]:[]),...a.t.e.acts.map(q=>({label:q.name}))];const j=await bmenu(L);if(j<0)continue;a.act=L[j].label;}
   if(c===3){const ks=Object.keys(ITEMS).filter(k=>G.S.items[k]>0&&!ITEMS[k].ward);if(!ks.length){await note('가방에 쓸 만한 것이 없다.');continue;}const j=await bmenu(ks.map(k=>({label:ITEMS[k].name,right:'x'+G.S.items[k],desc:ITEMS[k].desc})));if(j<0)continue;a.item=ks[j];
