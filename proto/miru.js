@@ -1,5 +1,5 @@
 'use strict';
-// ───── 3장 히든 보스 "미루" 시험판 ───── miru.html에서만 쓴다. 게임 파일과 저장은 건드리지 않는다
+// ───── 히든 보스 연습장 (허수, 꽝이, 미루, 눈의 여왕) ───── miru.html에서만 쓴다. 게임 파일과 저장은 건드리지 않는다
 // 전투의 기본(명령, 스킬, 글자, 그림)은 js/battle.js를 그대로 쓰고, 루미 혼자 싸우기와 거울 영혼만 여기서 바꾼다
 function save(){} // 시험판은 저장하지 않는다
 const setScene=n=>{G.scene=n;[sceneUpdate,sceneDraw]=n==='battle'?[battleUpdate,battleDraw]:[()=>{},menuDraw];};
@@ -7,7 +7,7 @@ const setScene=n=>{G.scene=n;[sceneUpdate,sceneDraw]=n==='battle'?[battleUpdate,
 const LUMI={lv:24,staff:50,awake:1.25,hp:1.5,tp:15,lampTp:8,lampMag:1.3,lampHeal:.07,echo:.5};
 // 아빠의 등불(장신구): 쓰러질 공격을 save번 체력 1로 버틴다. 나머지는 미루전에서만 붙는다
 const LAMP={save:3,spd:1.1,hp:1.2,atk:1.15};let lampOn=false;
-// 허수 연습에 쓰려고 원래 전투와 스킬을 바꾸기 전에 챙겨 둔다
+// 허수, 꽝이, 여왕 연습에 쓰려고 원래 전투와 스킬을 바꾸기 전에 챙겨 둔다
 const copySkills=()=>Object.fromEntries(Object.entries(SKILLS).map(([k,v])=>[k,{...v}])),useSkills=o=>{for(const k in SKILLS)delete SKILLS[k];Object.assign(SKILLS,o);};
 const BASE={skills:copySkills(),runBattle,enemyPhase,doAction,hurt};let PRAC=null;
 SKILLS.star.pow=2.4;delete SKILLS.prayer;
@@ -37,7 +37,6 @@ doAction=async function(a){const m=a.m,k=a.c===1&&a.k;
  if(k==='lamp'){await act0(a);B.lampT=4;popup('별등!',{x:m.x+50,y:m.y+30,e:{}},'#ffe27a');return;}
  if(k==='echo'){await act0(a);B.echo=1;popup('거울 빛!',{x:m.x+50,y:m.y+30,e:{}},'#9fdcff');return;}
  if(k&&SKILLS[k].type==='mag'){const base=m.st.mag;if(B.lampT>0)m.st.mag=base*LUMI.lampMag;await act0(a);if(B.echo&&foes().length){B.echo=0;m.st.mag*=LUMI.echo;await act0(a);}m.st.mag=base;return;}
- if(a.act==='친구가 되기'){await reunion();}
  return act0(a);};
 hurt=function(b){const m=B.party[0],f=B.foes[0];let d=Math.max(1,Math.round((f.e.atk*(m.pose==='guard'?.6:1)-m.st.def*.5)*rand(.9,1.1)));B.hits++;
  if(d>=m.hp&&B.practice)d=0;else if(d>=m.hp&&B.saves>0){B.saves--;B.held=1;d=Math.max(0,Math.ceil(m.hp)-1);G.flash=.7;sfx('secret');popup('아빠의 등불!',{x:m.x+50,y:m.y+20,e:{}},'#ffe27a');}
@@ -50,18 +49,27 @@ battleDraw=function(){draw0();if(B&&PRAC&&PRAC.safe)text(`연습 중  맞은 횟
 // ── 시작 화면 ──
 function menuDraw(){const q=g.createLinearGradient(0,0,0,480);q.addColorStop(0,'#071226');q.addColorStop(1,'#1d3a5c');g.fillStyle=q;g.fillRect(0,0,640,480);for(let i=0;i<60;i++){const x=(i*97)%640,y=(i*53+G.t*(3+i%3))%500;g.fillStyle='rgba(150,200,255,.35)';g.fillRect(x,y-10,2,12);}
  g.fillStyle='rgba(190,230,255,.7)';g.fillRect(0,196,640,2);actor('lumi',0,0,280,112,5);g.save();g.globalAlpha=.55;g.translate(0,392);g.scale(1,-1);if(IMG.miru)actor('miru',0,0,280,112+Math.sin(G.t/20)*2,5);g.restore();text('히든 보스 연습장',320,30,{align:'center',size:48,color:'#cfe8ff'});}
-// ── 허수 연습 ── 1장 끝 무렵(레벨 14, 하루와 루미)의 진짜 허수전. 전투, 탄막, 노래 모두 게임 그대로
-async function scareFight(job,safe,tries){const W={warrior:'big',mage:'book',rogue:'katana'}[job],K={warrior:['bash','aid','quake','wall','rage'],mage:['aid','fire','ice','storm','meteor'],rogue:['bash','aid','flurry','shadow','thousand']}[job];
- newRun();Object.assign(G.S,{lv:14,job,ranks:Object.fromEntries([['bash',1],...K.map(k=>[k,1])]),slots:K,items:{bread:5,stew:5,candy:3,ward:4,feather:2},gear:{cloak:1,charm:1},acc:['cloak','charm'],weps:[{id:W,q:75,enh:5}],flags:{lumi:1,dodgeHint:1,atkHint:1,scareTry:tries}});
- const mine={skills:copySkills(),runBattle,enemyPhase,doAction,hurt};PRAC={safe,hits:0};useSkills(BASE.skills);({runBattle,enemyPhase,doAction}=BASE);
+// ── 허수, 꽝이, 여왕 연습 ── 그 보스를 만날 무렵의 레벨과 장비로 싸운다. 전투, 탄막, 노래 모두 게임 그대로
+const KIT={warrior:['bash','aid','quake','wall','rage'],mage:['aid','fire','ice','storm','meteor'],rogue:['bash','aid','flurry','shadow','thousand']};
+const PF={intro:1,crafted:1,smith2:1,lumi:1,dodgeHint:1,atkHint:1,stone1:1,stone2:1,stone3:1,gate:1,tut:'friend',frog:'friend',metLumi:'friend',tengu:'friend',boss:'friend',shade:'friend',ending:1},PF2={...PF,dori:1,ch2:1},PF4={...PF2,scale:'friend',ink:'friend',mung:'friend',gmung:'friend',momMet:1,ch2end:1,ch3:1,ch3end:1,soloend:1,starlit:1,staff:1,grinb:'friend',cam:'friend',jjaeng:'friend',rainy:'friend',duo:'friend',miru:'friend',miruFriend:1,school:1,c4:1,sk4h:1,sk4l:1,sk4d:1,degul:'friend',seori:'friend',queenMet:1,feast:1};
+const FIGHTS={
+ scare:{lv:14,rank:1,wep:{warrior:'big',mage:'book',rogue:'katana'},enh:5,items:{bread:5,stew:5,candy:3,ward:4,feather:2},acc:['cloak','charm'],flags:{lumi:1,dodgeHint:1,atkHint:1},win:'으아, 졌다! 근데 왜 이렇게 신나지?',lose:'히히, 내 턴이 좀 셌지? 또 하자!'},
+ gacha:{lv:19,rank:2,wep:{warrior:'hammer',mage:'brush',rogue:'twin'},enh:5,items:{skewer:5,stew:3,tonic:2,feather:2},acc:['apron','charm'],flags:PF2,first:'당첨! 당첨! 축하합니다! 상품은... 나야! 꽝! 꽝꽝꽝!',win:'졌는데 왜 당첨된 기분이지?!',lose:'이번엔 네가 꽝! 다음엔 당첨일지도!'},
+ hid4:{lv:28,rank:3,wep:{warrior:'icicle',mage:'snowwand',rogue:'skate'},enh:6,items:{potato:4,oden:3,cocoa:2,feather:2},acc:['mitts','snowbell'],flags:PF4,first:'쳤냐고. 지금. 내 뒤통수를.',win:'하아... 하아... 천 년 만에 땀났어. 녹는데.',lose:'흥. 차나 마시고 다시 와.'}};
+async function realFight(id,job,safe,tries,died){const q=FIGHTS[id],K=KIT[job];
+ newRun();Object.assign(G.S,{lv:q.lv,job,ranks:Object.fromEntries([['bash',1],...K.map(k=>[k,q.rank])]),slots:[...K],items:{...q.items},gear:Object.fromEntries(q.acc.map(k=>[k,1])),acc:[...q.acc],weps:[{id:q.wep[job],q:75,enh:q.enh}],nh:{},moon:0,flags:{...q.flags,[tryKey(id)]:tries,...(died?{diedTo:died}:{})}});
+ const mine={skills:copySkills(),runBattle,enemyPhase,doAction,hurt,endWin,noHitWin};PRAC={safe,hits:0};useSkills(BASE.skills);({runBattle,enemyPhase,doAction}=BASE);
  hurt=function(b){const old=B.party.map(m=>[m.hp,m.pose]);PRAC.hits++;BASE.hurt(b);if(safe)B.party.forEach((m,i)=>{if(m.hp<=0&&old[i][0]>0)[m.hp,m.pose]=old[i];});};
- try{healAll();return await runBattle(['scare']);}finally{useSkills(mine.skills);({runBattle,enemyPhase,doAction,hurt}=mine);}}
-async function scareMenu(){const js=['warrior','mage','rogue'];const c=await choose([{label:'진짜 싸움',right:'레벨 14'},{label:'안 죽는 연습'},{label:'뒤로'}],{x:150,y:290,w:340});if(c!==0&&c!==1)return;
- const j=await choose(js.map(k=>({label:JOBS[k].name,desc:JOBS[k].desc})),{x:190,y:270,w:260});if(j<0)return;
- for(let n=0;;n++){const r=await scareFight(js[j],c===1,n),t=B.turn,left=Math.max(0,Math.ceil(B.foes[0].hp)),h=PRAC.hits;PRAC=null;let again=false;if(r==='lose'){bgm(null);sfx('lose');again=await gameOver();}B=null;if(again)continue;
-  setScene('menu');G.fade=0;bgm('sad');return say('허수',`${r==='win'?'으아, 졌다! 근데 왜 이렇게 신나지?':'히히, 내 턴이 좀 셌지? 또 하자!'}\n${t}턴, 맞은 횟수 ${h}번`+(r==='win'?'':`, 허수 체력 ${left}`));}}
+ // 연습이라 경험치, 전리품, 노히트 기록은 없다
+ endWin=async()=>{B.mode='act';bgm(null);sfx('win');if(!PRAC.hits&&!B.cheat){sfx('secret');G.flash=.8;await note('노히트! 한 대도 맞지 않았다!\n(연습장이라 기록은 안 남는다. 본편에서도 해 보자!)');}await fadeTo(1);return'win';};
+ try{healAll();return await runBattle([id]);}finally{useSkills(mine.skills);({runBattle,enemyPhase,doAction,hurt,endWin,noHitWin}=mine);}}
+async function realMenu(id){const q=FIGHTS[id],who=ENEMIES[id].name,js=Object.keys(KIT);const c=await choose([{label:'진짜 싸움',right:'레벨 '+q.lv},{label:'안 죽는 연습'},{label:'뒤로'}],{x:150,y:290,w:340});if(c!==0&&c!==1)return;
+ const j=await choose(js.map(k=>({label:JOBS[k].name,desc:JOBS[k].desc})),{x:190,y:270,w:260});if(j<0)return;if(q.first)await say(who,q.first);
+ for(let n=0,died;;n++){const r=await realFight(id,js[j],c===1,n,died),t=B.turn,left=Math.max(0,Math.ceil(B.foes[0].hp)),h=PRAC.hits;died=B.lastPat;PRAC=null;let again=false;if(r==='lose'){bgm(null);sfx('lose');again=await gameOver();}B=null;if(again)continue;
+  setScene('menu');G.fade=0;bgm('sad');return say(who,`${r==='win'?q.win:q.lose}\n${t}턴, 맞은 횟수 ${h}번`+(r==='win'?'':`, 남은 체력 ${left}`));}}
 const RETRY=['또 왔네. 또 웃으러 왔어?','몇 번을 와도 그 밤이야.','...안 가네. 왜 안 가?','등불은 어차피 꺼지는데.'];
-async function menu(){let at=0,tries=0;for(;;){setScene('menu');G.fade=0;bgm('sad');const pick1=await choose([{label:'허수 연습',right:'1장 히든 보스',color:'#ffd9a0'},{label:'미루 처음부터',right:'레벨 '+LUMI.lv},{label:'미루 2페이즈부터',right:'거울 + 불빛'},{label:'미루 안 죽는 연습',right:'2페이즈까지'},{label:'정체불명의 등불',right:lampOn?'장착함':'없음',color:lampOn?'#ffe27a':null},{label:'설명'}],{x:120,y:264,w:400,cancel:false,start:at}),c=pick1-1;at=pick1;if(c<0){await scareMenu();continue;}
+async function menu(){let at=0;for(;;){setScene('menu');G.fade=0;bgm('sad');at=await choose([{label:'허수',right:'1장 히든 보스',color:'#ffd9a0'},{label:'꽝이',right:'2장 히든 보스',color:'#ff9fc0'},{label:'미루',right:'3장 히든 보스',color:'#9fc4ff'},{label:'눈의 여왕',right:'4장 히든 보스',color:'#d8f0ff'}],{x:120,y:290,w:400,cancel:false,start:at});await(at===2?miruMenu():realMenu(['scare','gacha',,'hid4'][at]));}}
+async function miruMenu(){let at=0,tries=0;for(;;){setScene('menu');G.fade=0;bgm('sad');const c=at=await choose([{label:'미루 처음부터',right:'레벨 '+LUMI.lv},{label:'미루 2페이즈부터',right:'거울 + 불빛'},{label:'미루 안 죽는 연습',right:'2페이즈까지'},{label:'정체불명의 등불',right:lampOn?'장착함':'없음',color:lampOn?'#ffe27a':null},{label:'설명'},{label:'뒤로'}],{x:120,y:264,w:400,start:at});if(c<0||c===5)return;
   if(c===3){lampOn=!lampOn;sfx(lampOn?'secret':'cancel');if(lampOn)await say('','"정체불명의 등불"을 장착했다!\n쓰러질 공격을 3번까지 체력 1로 버틴다.\n바닥에 닳아서 안 보이는 이름이 새겨져 있다...');continue;}
   if(c===4){await say('루미','나 혼자 싸우는 거야. 마법이 엄청 세졌어!\n턴마다 TP가 15씩 차고, 체력도 1.5배야.');await say('','왼쪽(노란) 영혼을 움직이면 오른쪽(파란) 영혼은 거울처럼 반대로 움직인다.\n둘 다 안 맞게 피하자.');await say('','2페이즈는 깜깜하다. 탄에 스치면 불빛이 커진다.\n마음을 100%까지 열면 특별한 결말이 있다.');continue;}
   for(;;){newRun();if(tries&&c<2)await say('미루',RETRY[Math.min(tries-1,RETRY.length-1)]);else if(c===0){await say('미루','넌 좋겠다. 다 잊고 웃어서.');await say('미루','난 매일 그 밤이야. 네가 두고 갔잖아.');}
