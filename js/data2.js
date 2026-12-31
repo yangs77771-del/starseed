@@ -1,6 +1,6 @@
 'use strict';
 // ───── 2장의 숫자와 글 ─────
-const IMG2='dori dori_face mom mom_face fisher fisher_face bard bard_face guest guest_face gran gran_face tea tea_face kappa flutter maskcoon mouse octo owl debt mung mung_face gmung gmung_face ink ink_face scale scale_face gacha gacha_face gachaoff jar lid b_coin fish'.split(' ');
+const IMG2='dori dori_face mom mom_face fisher fisher_face bard bard_face guest guest_face gran gran_face tea tea_face kappa flutter maskcoon mouse octo owl debt mung mung_face gmung gmung_face ink ink_face scale scale_face gacha gacha_face gachaoff jar lid b_coin fish frog_j tengu_a boss_j ink_a seori_a'.split(' ');
 Object.assign(SKILLS,{
  // 도리의 스킬 (탱커)
  taunt:{name:'여기 봐라!',job:'dori',lv:1,tp:14,type:'buff',buff:'taunt',target:'party',desc:'이번 턴의 공격을 도리가 전부 대신 맞는다. (피해 -25%)'},
@@ -65,19 +65,19 @@ Object.assign(ENEMIES,{
  debt:{name:'외상 유령',img:'debt',hp:510,atk:61,def:12,exp:58,gold:30,fly:true,drop:'bill',pats:['bills','boo'],look:'외상값을 못 갚아서 못 떠나는 유령. 얼마였는지는 잊었다.',say:['달아 두세요...','이자가... 이자가...','다음 달엔 꼭...'],
   acts:[act('빚 없다고 하기',55,'"장부 봤는데, 다 갚았던데?"\n유령이 천 년 만에 숨을 내쉬었다.'),act('영수증 써 주기',45,'하루는 삐뚤빼뚤 영수증을 썼다.\n유령이 소중히 접어 넣는다.'),act('이자 얘기',-40,'"이자는요?"\n유령이 비명을 지른다!')]},
  // ── 보스 ──
- scale:{name:'저울이',img:'scale',sheet:[60,58,4,3.9],sp:16,hp:3000,atk:46,def:13,exp:230,gold:350,boss:true,help:1,drop:'weight',pats:['weights','pancoins','tilt','truth'],look:'전당포 저울. 거짓말을 못 하고, 농담도 못 한다.\n자기 무게는 한 번도 재 본 적이 없다.',
+ scale:{name:'저울이',img:'scale',sheet:[60,58,4,3.9],sp:16,hp:3000,atk:46,def:13,exp:230,gold:350,boss:true,help:1,drop:'weight',pats:['sc_weigh','pancoins','sc_ox','tilt'],look:'전당포 저울. 거짓말을 못 하고, 농담도 못 한다.\n자기 무게는 한 번도 재 본 적이 없다.',
   moods:[{say:['무게가 안 맞습니다. 거짓말이죠?','0.3그램의 허세가 측정됩니다.'],right:'솔직히 말하기'},{say:['아무도 저한테는 안 물어봅니다.','제 무게요? ...글쎄요.'],right:'저울이 무게 재 주기'},{say:['균형. 균형이 중요합니다.','왼쪽이... 아니, 오른쪽이...'],right:'같이 중심 잡기'}],
   acts:[act('솔직히 말하기',14,'"사실... 좀 무서워요."\n바늘이 정확히 가운데 멈췄다.'),act('저울이 무게 재 주기',14,'하루는 저울이를 번쩍 들었다. "생각보다 가볍네!"\n저울이의 접시가 달그락거린다.'),act('같이 중심 잡기',14,'하루가 양팔을 벌리고 섰다.\n둘 다 수평이다. 완벽하다.')]},
- dori:{name:'도리',img:'dori',one:1,hp:1900,atk:44,def:12,exp:210,gold:0,boss:true,pats:['pots','lids','smoke','ricochet'],look:'너구리 가면을 쓴 야시장 심부름꾼. 무기 도둑.\n농담을 멈추면 무슨 생각을 하는지 알 수 없다.',
+ dori:{name:'도리',img:'dori',one:1,hp:1900,atk:44,def:12,exp:210,gold:0,boss:true,pats:['pots','dr_cups','lids','smoke'],look:'너구리 가면을 쓴 야시장 심부름꾼. 무기 도둑.\n농담을 멈추면 무슨 생각을 하는지 알 수 없다.',
   moods:[{say:['잡아 봐, 잡아 봐!','메롱! 여기까지 왔어?'],right:'모르는 척하기'},{say:['...왜 안 화내?','보통은 소리부터 지르던데.'],right:'이름 물어보기'},{say:['이거 진짜 좋은 무기다!','비싸게 팔 수 있겠는데~'],right:'무기 얘기 하기'}],
   acts:[act('모르는 척하기',15,'하루는 먼 산을 봤다.\n"...야, 나 여기 있는데?" 도리가 초조해한다.'),act('이름 물어보기',15,'"너, 이름이 뭐야?"\n"...도리. 그런 거 물어본 사람 처음이야."'),act('무기 얘기 하기',15,'하루는 그 무기를 어떻게 만들었는지 이야기했다.\n도리가 무기를 고쳐 쥔다. 조심스럽게.')]},
- ink:{name:'창고지기 먹물이',img:'ink',sheet:[76,79,4,3.1],hp:4700,atk:82,def:15,exp:330,gold:480,boss:true,help:1,ink:1,drop:'pearl',pats:['arms','inkrain','letters','blackout'],look:'손님 이름을 지우는 문어. 지운 이름은 전부 외운다.\n먹물로 메뉴 글자를 가린다!',
+ ink:{name:'창고지기 먹물이',img:'ink',sheet:[76,79,4,3.1],hp:4700,atk:82,def:15,exp:330,gold:480,boss:true,help:1,ink:1,drop:'pearl',pats:['ink_arms','letters','ink_brush','inkrain','blackout'],look:'손님 이름을 지우는 문어. 지운 이름은 전부 외운다.\n먹물로 메뉴 글자를 가린다!',
   moods:[{say:['이름이 뭐였더라. 지워야지.','이름은 짐이야. 내려놔.'],right:'이름 크게 외치기'},{say:['손이 여덟 개라도 모자라!','선반이 끝이 없어... 끝이...'],right:'정리 도와주기'},{say:['찾으러 온 손님은 처음인데.','맡긴 걸 기억하는 손님은 없어.'],right:'병 보여 달라고 하기'}],
   acts:[act('이름 크게 외치기',12,'"하루! 루미! 도리!"\n먹물이가 저도 모르게 받아 적었다.'),act('정리 도와주기',12,'셋이서 병을 줄 맞춰 세웠다.\n먹물이의 다리 네 개가 쉬고 있다.'),act('병 보여 달라고 하기',12,'"정말 찾으러 온 거예요?"\n먹물이가 병을 조심스럽게 내려놓는다.')]},
- mung:{name:'주인 뭉치',img:'mung',sheet:[60,60,6,3.7],hp:5600,atk:72,def:17,exp:360,gold:900,boss:true,help:1,drop:'goldfur',pats:['stamps','coinring','ledger','embers2','belly'],look:'그믐 야시장의 주인. 계산은 1원도 안 틀린다.\n장부 맨 앞장을 절대 보여 주지 않는다.',
+ mung:{name:'주인 뭉치',img:'mung',sheet:[76,72,4,3],sp:15,hp:5600,atk:72,def:17,exp:360,gold:900,boss:true,help:1,drop:'goldfur',pats:['stamps','mg_lines','mg_lanterns','mg_abacus'],look:'그믐 야시장의 주인. 계산은 1원도 안 틀린다.\n장부 맨 앞장을 절대 보여 주지 않는다.',
   moods:[{say:['계약은 계약이다.','도장까지 찍었잖나, 손님.'],right:'장부 같이 보기'},{say:['등불은 꺼지면 안 된다.','하나라도 꺼지면... 안 돼.'],right:'약속 물어보기'},{say:['장사가 어디 쉬운 줄 아나.','허리가... 아이고, 허리가...'],right:'어깨 주무르기'}],
   acts:[act('장부 같이 보기',12,'셋이 머리를 맞대고 장부를 봤다.\n"...여긴 왜 비어 있어요?" 뭉치가 장부를 덮는다.'),act('약속 물어보기',12,'"누구랑 약속했어요?"\n뭉치의 도장이 허공에서 멈췄다.'),act('어깨 주무르기',12,'도리가 뭉치의 어깨를 두드렸다.\n"...네 녀석, 손이 맵구나." 싫지 않은 눈치다.')]},
- gmung:{name:'그믐 뭉치',img:'gmung',sheet:[60,60,6,4],hp:7000,atk:80,def:17,exp:450,gold:0,boss:true,help:1,drop:'lampseed',pats:['m_frog','m_lumi','memory','m_tengu','m_boss','m_night'],look:'주인 없는 기억 천 년 치에 삼켜진 뭉치.\n남의 기억을 꺼내 공격한다. 하루의 기억도 들어 있다.',
+ gmung:{name:'그믐 뭉치',img:'gmung',sheet:[96,84,4,2.7],sp:14,hp:7000,atk:80,def:17,exp:450,gold:0,boss:true,help:1,drop:'lampseed',pats:['gm_jars','gm_turn','memory','gm_shrink','gm_split'],look:'주인 없는 기억 천 년 치에 삼켜진 뭉치.\n남의 기억을 꺼내 공격한다. 하루의 기억도 들어 있다.',
   moods:[{say:['왜... 아무도 오지 않지?','오늘도... 손님이 없구나.'],right:'우리가 왔다고 말하기'},{say:['잊으면... 없었던 일이 된다...','아무도 기억 못 하면... 끝이야.'],right:'기억 들려주기'},{say:['무거워... 너무 무거워...','천 년 치가... 어깨에...'],right:'같이 들어 주기'}],
   acts:[act('우리가 왔다고 말하기',10,'"우리가 왔잖아요. 늦었지만, 왔어요."\n그림자 속에서 너구리의 귀가 움직였다.'),act('기억 들려주기',10,'하루는 여기까지 온 이야기를 들려주었다.\n없었던 일이 아니다. 등불 하나가 다시 켜진다.'),act('같이 들어 주기',10,'셋이 함께 떨어지는 병을 받았다.\n무게가 조금, 아주 조금 줄었다.')]},
  // 2장 히든 보스. roul: 매 턴 룰렛으로 규칙이 바뀐다
