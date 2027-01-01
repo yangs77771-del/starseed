@@ -114,7 +114,7 @@ function worldUpdate(active){if(!M)return;if(M.title>0)M.title--;if(!active){P.m
  if(hit.ok){const [vx,vy]=DV[P.dir],tx=Math.floor((P.x+24+vx*38)/TS),ty=Math.floor((P.y+32+vy*34)/TS);
   const n=M.npcs.find(c=>c.big?Math.abs(tx+.5-c.x)<=1&&ty===c.y:c.x===tx&&c.y===ty);if(n){if(!n.big)n.dir=[1,0,3,2][P.dir];script(async()=>n.run());return;}
   const c=(M.chests||[]).find(c=>c.x===tx&&c.y===ty);if(c){script(()=>openChest(c));return;}
-  const s=M.spots.find(s=>tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h);if(s)script(async()=>s.run());}}
+  const s=M.spots.find(s=>tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h);if(s){script(async()=>s.run());return;}const p=G.room&&G.room.near();if(p)script(()=>palMenu(p));}}
 async function openChest(c){const S=G.S;if(S.flags[c.id])return say('','텅 비어 있다.');S.flags[c.id]=1;sfx('secret');if(c.gold){const n=Math.round(c.gold*GOLD/10)*10;S.gold+=n;await say('',`${n}골드를 찾았다!`);}else{S.items[c.item]=(S.items[c.item]||0)+c.n;await say('',`${ITEMS[c.item].name} ${c.n}개를 찾았다!`);}}
 // 같은 자리의 몬스터를 다시 이기면 골드가 줄어든다. 경험치와 전리품은 그대로다
 const PAY=[1,.4,.1];
@@ -147,11 +147,12 @@ function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.
  if(M.boss)L.push([(M.boss.y+1)*TS,()=>{const b=M.boss,e=ENEMIES[b.id],x=b.x*TS-cx,y=(b.y+1)*TS-cy;if(b.hide)return;if(!e.sheet){shadow(b.x*TS,b.y*TS);actor(e.img,b.dir||0,0,x,y-TS,Z);return;}if(e.filter)g.filter=e.filter;drawSheet(e,x,y,3);g.filter='none';}]);
  if(M.door)L.push([(M.door.y+1)*TS,()=>drawDoor(cx,cy)]);
  if(M.id==='temple'&&!G.S.flags.gate)L.push([10*TS,()=>{const x=17*TS-cx,y=8*TS-cy;g.fillStyle='#2b2438';g.fillRect(x,y,6*TS,2*TS);for(let i=0;i<6;i++){g.fillStyle=i%2?'#6f6078':'#7d6d86';g.fillRect(x+i*TS+3,y+4,TS-6,2*TS-8);}for(let i=0;i<3;i++)star(x+(1.5+i*1.5)*TS,y+TS,12,G.S.flags['stone'+(i+1)]?'#a8e4ff':'#3d3550');}]);
+ if(G.room)G.room.actors(L,cx,cy,shadow);
  L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
  if(M.mul){g.globalCompositeOperation='multiply';g.fillStyle=M.mul;g.fillRect(0,0,640,480);g.globalCompositeOperation='source-over';}
  if(M.dark){g.fillStyle=M.tint||'rgba(22,20,72,.38)';g.fillRect(0,0,640,480);g.globalCompositeOperation='screen';glow(P.x+24-cx,P.y+24-cy,150,'120,110,190',.35);for(const p of M.parts||[])if(/^e\d$/.test(p.k)&&!G.S.flags['p_'+p.k]){const x=p.x*TS+24-cx,y=p.y*TS+30-cy;glow(x,y,62+Math.sin(G.t/18)*12,'255,190,90',.75);star(x,y,8+Math.sin(G.t/16)*2,'#fff3c0');}g.globalCompositeOperation='source-over';
   for(let i=0;i<16;i++){const x=((i*173+G.t*.3+Math.sin(G.t/60+i)*30-cx*.8)%680+680)%680-20,y=((i*97+Math.sin(G.t/45+i*2)*24-cy*.8)%520+520)%520-20;g.fillStyle=`rgba(190,255,150,${.35+.35*Math.sin(G.t/20+i*3)})`;g.fillRect(x|0,y|0,4,4);}}
- if(M.rain)drawUnder(cx,cy);if(M.sky)M.sky(cx,cy);
+ if(M.rain)drawUnder(cx,cy);if(M.sky)M.sky(cx,cy);if(G.room)G.room.names(cx,cy);
  if(M.title>0&&!G.layers.length){g.globalAlpha=clamp(M.title/30,0,1);box(200,20,240,54);text(M.name,320,35,{align:'center'});g.globalAlpha=1;}}
 function glow(x,y,r,c,a=.5){if(r<=0)return;const q=g.createRadialGradient(x,y,2,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
 function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.fill();}

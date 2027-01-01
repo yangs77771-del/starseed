@@ -16,7 +16,7 @@ G.net={id:'',on:null,tell:()=>false,people:()=>[],sent:new Map(),v:0,changed(){t
  if(h==='yangs77771-del.github.io'||h==='localhost'||forced){
   const TOPIC='starseed-rpg/7c1e94/'+(forced?'test':'here'),BEAT=20000,GONE=50000,te=new TextEncoder(),td=new TextDecoder();
   const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join(''),seen=new Map(),info=new Map();
-  let ws=null,ready=false,buf=[],tries=0,retry=0,answer=0,last=0;
+  let room=null,ws=null,ready=false,buf=[],tries=0,retry=0,answer=0,last=0;
   const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b];};
   const send=(type,body)=>{if(!ws||ws.readyState!==1)return;let n=body.length;const h=[type];do{h.push(n>127?n&127|128:n);n>>=7;}while(n);ws.send(new Uint8Array([...h,...body]));};
   const tell=s=>{if(ready){send(0x30,[...str(TOPIC),...te.encode(s)]);last=Date.now();return true;}return false;};
@@ -30,9 +30,11 @@ G.net={id:'',on:null,tell:()=>false,people:()=>[],sent:new Map(),v:0,changed(){t
   Object.assign(G.net,{id,tell,people(){if(!ready)return[];const p=mine().slice(1).split('|');return[{id,name:p[1],lv:+p[2],map:p[3],st:p[4][0],v:NETV,me:1},...[...seen.keys()].map(k=>info.get(k)||{id:k,old:1,name:'예전 판'})];}});
   // 받은 바이트에서 완성된 묶음만 꺼낸다
   const read=()=>{for(;;){let n=0,i=1,m=1;for(;;){if(i>=buf.length)return;const b=buf[i++];n+=(b&127)*m;m*=128;if(b<128)break;if(i>4)return ws.close();}if(n>4096)return ws.close();if(buf.length<i+n)return;const type=buf[0]>>4,p=buf.slice(i,i+n);buf=buf.slice(i+n);
-   if(type===2){if(p[1]!==0)return ws.close();send(0x82,[0,1,...str(TOPIC),0]);}
-   else if(type===9){ready=true;tries=0;hello();count();G.net.v++;}
-   else if(type===3){const l=(p[0]<<8)|p[1];if(td.decode(new Uint8Array(p.slice(2,2+l)))===TOPIC)heard(td.decode(new Uint8Array(p.slice(2+l))));}}};
+   if(type===2){if(p[1]!==0)return ws.close();send(0x82,[0,1,...str(TOPIC),0]);if(room)send(0x82,[0,2,...str(room.topic),0]);}
+   else if(type===9){if(p[1]!==1)continue;ready=true;tries=0;hello();count();G.net.v++;}
+   else if(type===3){const l=(p[0]<<8)|p[1];const tp=td.decode(new Uint8Array(p.slice(2,2+l)));if(tp===TOPIC)heard(td.decode(new Uint8Array(p.slice(2+l))));else if(room&&tp===room.topic)room.on(p.slice(2+l));}}};
+  // 온라인 방 (js/room.js): 방마다 다른 이름으로 따로 주고받는다
+  Object.assign(G.net,{join(topic,on){G.net.part();room={topic,on};if(ready)send(0x82,[0,2,...str(topic),0]);},part(){if(room&&ready)send(0xa2,[0,3,...str(room.topic)]);room=null;},room(b){if(!ready||!room)return false;send(0x30,[...str(room.topic),...b]);return true;}});
   const connect=()=>{clearTimeout(retry);if(ws||document.hidden)return;let w;try{w=ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt');}catch(e){return;}w.binaryType='arraybuffer';buf=[];
    w.onopen=()=>send(0x10,[...str('MQTT'),4,2,0,60,...str('ss'+id+(Date.now()%1e6).toString(36))]);
    w.onmessage=e=>{if(w!==ws||!(e.data instanceof ArrayBuffer))return;buf.push(...new Uint8Array(e.data));read();};
