@@ -15,7 +15,7 @@ Object.assign(MAPS,{
   m.chests=[{id:'u1',x:5,y:16,item:'skewer',n:3},{id:'u2',x:27,y:17,item:'tonic',n:3},{id:'u3',x:32,y:17,item:'skewer',n:4},{id:'u4',x:40,y:7,gold:300}];
   m.spots=[{x:12,y:13,w:2,h:1,run:saveTalk},{x:16,y:9,w:1,h:1,run:wetLamp},{x:14,y:19,w:1,h:1,run:()=>say('','글씨가 거꾸로 적혀 있다.\n".을마 리무달" ...물에 비친 간판이다.')},{x:19,y:16,w:1,h:1,run:()=>say('루미','우물 속에... 하늘이 있어. 저 위가 진짜 우리 마을이구나.')},
    {x:4,y:9,w:4,h:1,run:()=>say('','문이 물처럼 일렁인다. 손이 그냥 통과한다.\n안에는 아무것도 비쳐 있지 않다.')}];
-  ember(m,'e1',25,10);ember(m,'e2',11,10);ember(m,'e3',18,22);
+  ember(m,'e1',25,10);ember(m,'e2',11,10);ember(m,'e3',18,22);m.spots.push({x:18,y:21,w:2,h:1,run:()=>emberTalk('e3')});
   if(!F.starlit)m.door={x:31,y:12,w:1,h:2,wet:1,run:()=>say('','물이 거울처럼 굳어서 길을 막고 있다.\n'+(F.lampSeen?'별등이 켜지면 녹을지도 모른다.':'너무 어두워서 비친 얼굴도 안 보인다.'))};
   else if(!F.duo){m.boss={id:'mharu',x:42,y:12,dir:2,zone:[39,11,2,4],run:duoScene};m.npcs.push({img:'mdori',x:42,y:13,dir:2,run:duoScene});}
   m.exits=[{x:45,y:12,w:1,h:2,to:'coast',tx:2,ty:12,dir:3}];return m;},
@@ -39,11 +39,13 @@ Object.assign(MAPS,{
 // ── 기억의 불씨 세 개 ──
 function ember(m,k,x,y){(m.parts=m.parts||[]).push({k,x,y});m.spots.push({x,y,w:1,h:1,run:()=>emberTalk(k)});}
 const EMBER={e1:['이불 속의 불씨',[['','문틈으로 작은 불빛이 샌다. 손을 대자, 목소리가 들린다.'],['???','아빠, 오늘도 가? 밖에 안개 엄청 많아!'],['루미 아빠','그러니까 가야지. 안개 속에 사람들이 있거든.\n루미가 등 켜 주면, 아빠는 하나도 안 무서워.']]],e2:['빵 냄새 나는 불씨',[['','식은 화덕 안에 불씨 하나가 살아 있다.'],['루미 엄마','루미야, 졸리면 들어와서 자. 엄마가 대신 볼게.'],['???','안 돼! 이건 내가 하는 거야! 하나도 안 졸... 하암.'],['루미','......이거, 나잖아. 여섯 살 때.']]],e3:['젖은 배의 불씨',[['','부서진 배에 묶인 등에서, 불씨 하나가 떨고 있다.'],['루미 아빠','다녀올게, 등지기 대장님.'],['???','응! 내가 꼭, 꼭 켜 놓고 있을게!'],['루미','왜 이걸... 잊고 있었지?\n아빠는 멀리 배 타러 간 거잖아. 다들 그렇게...'],['루미','...아니야. 내가. 내가 그렇게 말하고 다녔어.']]]};
+// 남은 불씨가 있는 곳: [할 일에 적는 말, 루미가 하는 말]
+const EMBERAT={e1:['오른쪽 위 우리 집 문 앞','우리 집 문 앞이야. 마을 오른쪽 위!'],e2:['왼쪽 위 빵집 문 앞','빵집 문 앞이야. 마을 왼쪽 위!'],e3:['맨 아래 부서진 배','배가 있는 데야. 우물에서 아래로 쭉 내려가면 돼!']},emberLeft=()=>['e1','e2','e3'].filter(k=>!G.S.flags['p_'+k]);
 const embers=()=>['e1','e2','e3'].filter(k=>G.S.flags['p_'+k]).length;
-async function emberTalk(k){const F=G.S.flags;if(F['p_'+k])return k==='e3'?say('','아빠의 배다. 바닥에 구멍이 나 있다.'):say('','불씨가 있던 자리가 아직 따뜻하다.');sfx('spirit',1.2);bgm('sad');await fadeTo(.7);for(const[w,t]of EMBER[k][1])await say(w,t);await fadeTo(0);F['p_'+k]=1;sfx('secret');bgm(M.bgm);await say('',`"${EMBER[k][0]}"를 손에 담았다. (${embers()}/3)`);if(embers()===3)await say('루미','세 개 다 모였어. 별등으로 가자.');save();}
+async function emberTalk(k){const F=G.S.flags;if(F['p_'+k])return k==='e3'?say('','아빠의 배다. 바닥에 구멍이 나 있다.'):say('','불씨가 있던 자리가 아직 따뜻하다.');sfx('spirit',1.2);bgm('sad');await fadeTo(.7);for(const[w,t]of EMBER[k][1])await say(w,t);await fadeTo(0);F['p_'+k]=1;sfx('secret');bgm(M.bgm);await say('',`"${EMBER[k][0]}"를 손에 담았다. (${embers()}/3)`);await say('루미',embers()===3?'세 개 다 모였어. 별등으로 가자.':'또 따뜻한 게 느껴져... '+EMBERAT[emberLeft()[0]][1]);save();}
 // ── 60%: 별등지기 각성 ──
 async function wetLamp(){const F=G.S.flags;if(F.starlit)return say('','물속에서도 별등이 따뜻하게 타고 있다.\n받침돌의 글씨가 거꾸로 비친다. "루미가 제일 먼저 켜는 등."');
- if(embers()<3){F.lampSeen=1;await say('','물에 잠긴 별등이다. 심지까지 흠뻑 젖어 있다.');return say('루미',embers()?`불씨가 아직 모자라. (${embers()}/3)\n집이랑 빵집, 그리고... 배가 있는 데를 찾아보자.`:'불을 붙이려면 불씨가 있어야 하는데...\n마을 어딘가에 반짝이는 게 있었어.');}
+ if(embers()<3){F.lampSeen=1;await say('','물에 잠긴 별등이다. 심지까지 흠뻑 젖어 있다.');return say('루미',embers()?`불씨가 아직 모자라. (${embers()}/3)\n${EMBERAT[emberLeft()[0]][1]}`:'불을 붙이려면 불씨가 있어야 하는데...\n마을 어딘가에 반짝이는 게 있었어.');}
  bgm(null);await say('','젖은 심지에 불씨를 하나씩 올린다.\n치익. 꺼진다. 치익. 또 꺼진다.');await say('루미','괜찮아. 다시.');await wait(30);await say('루미','...있잖아. 나 지금 하나도 안 괜찮아.\n무섭고, 춥고, 하루도 도리도 없어.');await say('루미','그래도 켤 거야. 무서워도 켜는 거야. 나는,');G.shake=10;await wait(20);await say('루미','등지기 대장이니까!');
  sfx('level');G.flash=2;G.shake=16;F.starlit=1;F.staff=1;bgm('under');await wait(60);await say('','별등이 활짝 타올랐다! 불빛이 루미의 손으로 모여든다.');healAll();await say('','루미가 "별등지기"로 각성했다!\n"별등 지팡이"를 얻었다. 마력이 크게 올랐다!');await say('','별빛 화살이 훨씬 세졌다.\n새 스킬: 유성우, 별등 켜기, 거울 빛, 은하수!');
  openDoor();await say('','동쪽 길을 막던 거울이 녹아내렸다.');const x=P.x,y=P.y;enterMap('under',Math.round(x/TS),Math.round(y/TS),P.dir);M.title=0;save();}
@@ -85,7 +87,7 @@ async function bigLamp(){const F=G.S.flags;if(!F.jjaeng)return say('','등대의
 // ── 시작 ── 거울에 끌려 들어온 순간부터
 const SOLO=['p_e1','p_e2','p_e3','lampSeen','starlit','staff','duo','duoSeen','mir','beam','diary','sunSeen','jjaeng','soloend','u1','u2','u3','u4','s1','s2','s3','s4','try_mharu','try_jjaeng'];
 async function soloStart(){const F=G.S.flags;for(const k of SOLO)delete F[k];F.solo=1;F.lakeSeen=1;healAll();await fadeTo(1);bgm(null);sfx('whoosh',.5);await say('','비친 손이 루미를 끌어당겼다.\n하루와 도리의 손이 닿기 직전, 물이 거울처럼 딱딱하게 굳었다.');await say('','......');enterMap('under',16,20,0);await fadeTo(0,40);await say('루미','...으. 여기 어디야? 하루? 도리?');M.knock=1;sfx('impact',1.9);await wait(26);sfx('impact',1.9);await wait(100);await say('루미','저 위에...! 하루가 유리를 두드리고 있어. 소리가 안 들려.');await say('루미','달무리 마을이랑 똑같은데 전부 거꾸로야. 비도 위로 내려.');await say('루미','괜찮아. 나는 별등도 켜 봤고, 야시장도 가 봤고... 괜찮아. 하하.');await wait(30);await say('루미','......왜 안 괜찮지?');await say('','여기서부터 루미 혼자다. 체력이 늘고, 턴마다 TP가 조금씩 찬다.\n마을 가운데 별등을 조사해 보자.');save();}
-function objective3(){const F=G.S.flags;if(F.jjaeng)return'등대 꼭대기에서 불 켜기';if(F.diary)return'쨍쨍이에게서 일지 지키기';if(F.beam)return'등대 꼭대기로 올라가기';if(F.duo)return'빛으로 등대 문 열기';if(F.starlit)return'동쪽 길로 가기';if(embers()===3)return'가운데 별등에 불 붙이기';if(F.lampSeen)return`반짝이는 불씨 찾기 (${embers()}/3)`;return'마을 가운데 별등 조사하기';}
+function objective3(){const F=G.S.flags;if(F.jjaeng)return'등대 꼭대기에서 불 켜기';if(F.diary)return'쨍쨍이에게서 일지 지키기';if(F.beam)return'등대 꼭대기로 올라가기';if(F.duo)return'빛으로 등대 문 열기';if(F.starlit)return'동쪽 길로 가기';if(embers()===3)return'가운데 별등에 불 붙이기';if(F.lampSeen)return`불씨 찾기 (${embers()}/3): ${EMBERAT[emberLeft()[0]][0]}`;return'마을 가운데 별등 조사하기';}
 // 3장 혼자 부분을 끝내면 우물에서 다시 내려갈 수 있다
 {const old=wellTalk;wellTalk=async()=>{const F=G.S.flags;if(!F.soloend)return old();const c=await choose([{label:'그만두기'},{label:'야시장으로'},{label:'물 아래로 (루미 혼자)'}],{x:170,y:180,w:330});if(c===1)return old();if(c!==2)return;F.solo=1;healAll();sfx('whoosh',.7);await fadeTo(1);enterMap('under',16,19,0);await fadeTo(0);save();};}
 // 물 아래에서 나가는 길: 혼자 이야기를 끝낸 뒤에는 마을 우물로 올라간다
