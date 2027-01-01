@@ -17,7 +17,7 @@ G.room={code:'',pals:new Map(),feed:[],inbox:[],mute:new Set(),mine:null,wait:nu
  R.join=async code=>{code=roomClean(code);if(code.length!==ROOM_LEN)return false;R.leave();const no=++joinNo,d=await derive(code);if(no!==joinNo)return false;key=d.key;R.code=code;lastP='';G.net.join(d.topic,get);try{sessionStorage.setItem(KEEP,code);}catch(e){}beat(1);return true;};
  R.leave=()=>{joinNo++;if(!key)return;const end=()=>{if(R.code)return;G.net.part();};R.send({t:'x'}).then(end);R.code='';const k=key;setTimeout(()=>{if(key===k){key=null;}},400);R.pals.clear();R.feed=[];R.inbox=[];if(R.wait)R.wait.v={bye:1};try{sessionStorage.removeItem(KEEP);}catch(e){}};
  // 내 모습. 걸을 때는 1초에 여섯 번, 가만히 있으면 3초에 한 번
- const me=()=>{const S=G.S,play=S&&M&&G.scene!=='title'&&G.scene!=='boot';return{t:'p',k:nick(),l:play?S.lv:0,m:play?M.id:'',x:play?Math.round(P.x):0,y:play?Math.round(P.y):0,d:P.dir|0,w:play&&P.moving?1:0,s:play?imgOf(crew()[0]):'hero',b:!play?'t':G.scene==='battle'?'b':G.busy||G.layers.length||G.say.box?'z':'w'};};
+ const me=()=>{const S=G.S,play=S&&M&&G.scene!=='title'&&G.scene!=='boot';return{t:'p',k:nick(),l:play?S.lv:0,m:play?M.id:'',x:play?Math.round(P.x):0,y:play?Math.round(P.y):0,d:P.dir|0,w:play&&P.moving?1:0,s:play?imgOf(crew()[0]):'hero',g:guildPack(),b:!play?'t':G.scene==='battle'?'b':G.busy||G.layers.length||G.say.box?'z':'w'};};
  const beat=f=>{if(!R.code)return;const o=me(),j=JSON.stringify(o),now=Date.now();if(!f&&j===lastP&&now-lastAt<ROOM_BEAT)return;lastP=j;lastAt=now;R.send(o);};
  setInterval(()=>{beat();const now=Date.now();for(const[k,q]of R.pals)if(now-q.at>ROOM_GONE)gone(k,q);},160);
  const line=(name,s,c)=>{R.feed.push({name,s,c,t:0});if(R.feed.length>4)R.feed.shift();};
@@ -26,13 +26,14 @@ G.room={code:'',pals:new Map(),feed:[],inbox:[],mute:new Set(),mine:null,wait:nu
   if(p&&q.n<=p.n||!p&&Math.abs(now-q.n)>36e5)return; // 예전에 오간 말을 누가 다시 틀어도 안 먹힌다
   if(q.t==='x'){if(p)gone(q.f,p);return;}
   if(q.t==='p'){const m=typeof q.m==='string'&&Object.hasOwn(MAPS,q.m)?q.m:'',name=nickClean(typeof q.k==='string'?q.k:'')||'?',x=int(q.x,0,9999),y=int(q.y,0,9999);if(!p){if(R.pals.size>=ROOM_MAX)return;p={id:q.f,x,y,step:0,c0:0,cn:0};R.pals.set(q.f,p);line('',name+' 님이 들어왔어요!','#a6e3a1');sfx('coin');lastAt=0;}
-   if(p.map!==m||Math.hypot(p.x-x,p.y-y)>170){p.x=x;p.y=y;}Object.assign(p,{n:q.n,at:now,name,lv:int(q.l,0,99),map:m,tx:x,ty:y,dir:int(q.d,0,3),mv:q.w===1,img:PALLOOK.includes(q.s)?q.s:'hero',st:/^[tbzw]$/.test(q.b)?q.b:'w'});return;}
+   if(p.map!==m||Math.hypot(p.x-x,p.y-y)>170){p.x=x;p.y=y;}Object.assign(p,{n:q.n,at:now,name,guild:guildRead(q.g),lv:int(q.l,0,99),map:m,tx:x,ty:y,dir:int(q.d,0,3),mv:q.w===1,img:PALLOOK.includes(q.s)?q.s:'hero',st:/^[tbzw]$/.test(q.b)?q.b:'w'});return;}
   if(!p)return;p.n=q.n;p.at=now;if(R.mute.has(p.id))return;
   if(now-p.c0>4000){p.c0=now;p.cn=0;}if(++p.cn>12)return;
   if(q.t==='e'&&EMOTES[q.i]){p.say=EMOTES[q.i];p.sayT=170;p.emo=1;sfx('talk',1.3);return;}
   if(q.t==='c'){const s=sayClean(q.s,CHAT_MAX);if(!s)return;p.say=s;p.sayT=200+s.length*6;p.emo=0;line(p.name,s,'#9fe0ff');sfx('talk',1.2);return;}
+  if(typeof q.t==='string'&&q.t[0]==='w'){if(/^[a-z0-9]{8}$/.test(q.id))warHeard(q,p);return;}
   if(q.to!==G.net.id||!/^[a-z0-9]{8}$/.test(q.id))return;
-  if(q.t==='g'||q.t==='r'){if(R.inbox.length<5&&!R.inbox.some(a=>a.from===p.id))R.inbox.push({...q,from:p.id,at:now});return;}
+  if(q.t==='g'||q.t==='r'||q.t==='gi'){if(R.inbox.length<5&&!R.inbox.some(a=>a.from===p.id))R.inbox.push({...q,from:p.id,at:now});return;}
   const w=R.wait,v={a:int(q.a,-1,99)};if(w&&w.id===q.id&&w.from===p.id&&w.t===q.t){if(!w.v)w.v=v;}else if(q.t==='rc')R.early={key:p.id+q.id,v};}; // 상대가 먼저 골랐으면 적어 둔다
  // 상대의 대답을 기다린다. 그동안 취소할 수 있다
  R.ask=(from,id,t,msg,sec,quiet)=>{const w=R.wait={from,id,t,v:R.early&&t==='rc'&&R.early.key===from+id?R.early.v:null},end=Date.now()+sec*1000;return layer({noTap:1,update(){const late=Date.now()>end;if(w.v||late||hit.no&&!quiet){if(R.wait===w)R.wait=null;this.close(w.v||(late?{late:1}:{stop:1}));}},draw(){box(150,190,340,96);text(msg,320,208,{align:'center'});text('.'.repeat(1+(G.t/20|0)%3)+(quiet?'':'  (취소: X 키)'),320,246,{small:1,align:'center',color:'#b9b5d8'});}});};
@@ -41,7 +42,7 @@ G.room={code:'',pals:new Map(),feed:[],inbox:[],mute:new Set(),mine:null,wait:nu
 const palsHere=()=>M&&G.S?[...G.room.pals.values()].filter(p=>p.map===M.id&&!G.room.mute.has(p.id)):[];
 G.room.actors=(L,cx,cy,shadow)=>{for(const p of palsHere())L.push([p.y+TS-.5,()=>{shadow(p.x,p.y);actor(p.img,p.dir,p.mv||p.go?(p.step/14|0)%4:0,p.x-cx,p.y-cy,Z,p.st==='t'||p.st==='b'?{alpha:.55}:{});}]);};
 function bubble(s,x,y,c){const ls=wrap(s,190,1).slice(0,3);g.font='20px G9';const w=Math.max(...ls.map(l=>g.measureText(l).width))+22,h=ls.length*22+12,X=clamp(x-w/2,4,636-w),Y=Math.max(4,y-h);g.fillStyle='#07060d';g.fillRect(X-3,Y-3,w+6,h+6);g.fillStyle=c;g.fillRect(X,Y,w,h);g.beginPath();g.moveTo(x-7,Y+h);g.lineTo(x+7,Y+h);g.lineTo(x,Y+h+9);g.fill();ls.forEach((l,i)=>text(l,X+w/2,Y+7+i*22,{small:1,align:'center',color:'#1a1730',shadow:0}));}
-G.room.names=(cx,cy)=>{const R=G.room;if(!R.code)return;for(const p of palsHere()){const x=p.x+24-cx,y=p.y-cy;if(x<-60||x>700||y<-40||y>540)continue;text((p.st==='b'?'전투 중 · ':p.st==='t'?'첫 화면 · ':'')+p.name,x,y-22,{small:1,align:'center',color:'#9fe0ff'});if(p.sayT>0)bubble(p.say,x,y-34,p.emo?'#ffe9a8':'#fff');}
+G.room.names=(cx,cy)=>{const R=G.room;if(!R.code)return;for(const p of palsHere()){const x=p.x+24-cx,y=p.y-cy;if(x<-60||x>700||y<-40||y>540)continue;text((p.st==='b'?'전투 중 · ':p.st==='t'?'첫 화면 · ':'')+p.name,x,y-22,{small:1,align:'center',color:'#9fe0ff'});if(p.guild)text(guildTag(p.guild),x,y-44,{small:1,align:'center',color:GCOL[p.guild.c][1]});if(p.sayT>0)bubble(p.say,x,y-(p.guild?56:34),p.emo?'#ffe9a8':'#fff');}
  if(R.mine&&R.mine.t>0)bubble(R.mine.s,P.x+24-cx,P.y-cy-12,R.mine.emo?'#ffe9a8':'#fff');
  if(!G.layers.length)R.feed.forEach((q,i)=>{const y=452-(R.feed.length-1-i)*24;const s=(q.name?q.name+': ':'')+q.s,a=clamp((420-q.t)/40,0,1);g.font='20px G9';g.globalAlpha=a*.62;g.fillStyle='#07060d';g.fillRect(6,y-2,g.measureText(s).width+18,24);g.globalAlpha=a;text(s,14,y,{small:1,color:q.c});g.globalAlpha=1;});};
 {const tick0=tick;tick=function(){tick0();const R=G.room;if(!R.code)return;
@@ -54,10 +55,10 @@ function roomSay(){sayBox('방 친구들에게 할 말을 써 보세요.\n진짜
 async function roomEmote(){const i=await choose(EMOTES,{x:200,y:90,w:240});if(i<0)return;roomMine(EMOTES[i],1);sfx('ok');G.room.send({t:'e',i});}
 // ── 친구에게 말 걸기 ──
 G.room.near=()=>{const[vx,vy]=DV[P.dir],x=P.x+vx*40,y=P.y+vy*40;return palsHere().filter(p=>Math.hypot(p.x-x,p.y-y)<46).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];};
-async function palMenu(p){const R=G.room,ok=()=>R.pals.has(p.id),i=await choose([{label:'이모티콘'},{label:'말하기'},{label:'물건 주기'},{label:'가위바위보'},{label:R.mute.has(p.id)?'다시 보기':'안 보이게 하기',color:'#b9b5d8'}],{x:200,y:110,w:250,under:()=>{box(200,40,250,62);text(`${p.name} · 레벨 ${p.lv}`,325,60,{small:1,align:'center',color:'#9fe0ff'});}});
+async function palMenu(p){const R=G.room,ok=()=>R.pals.has(p.id),i=await choose([{label:'이모티콘'},{label:'말하기'},{label:'물건 주기'},{label:'가위바위보'},{label:R.mute.has(p.id)?'다시 보기':'안 보이게 하기',color:'#b9b5d8'},...(guildOf()&&!(p.guild&&p.guild.id===guildOf().id)?[{label:'길드에 초대',color:GCOL[guildOf().c][1]}]:[])],{x:200,y:110,w:250,under:()=>{box(200,40,250,62);text(`${p.name} · 레벨 ${p.lv}`,325,60,{small:1,align:'center',color:'#9fe0ff'});}});
  if(i<0)return;if(i===0)return roomEmote();if(i===1)return roomSay();if(i===4){R.mute.has(p.id)?R.mute.delete(p.id):R.mute.add(p.id);return;}
  if(!ok())return say('',p.name+' 님이 방금 나갔다.');if(p.st==='b')return say('',p.name+' 님은 지금 싸우는 중이다. 끝나면 다시 걸어 보자.');if(p.st==='t')return say('',p.name+' 님은 지금 첫 화면에 있다.');
- return i===2?palGive(p):palRps(p);}
+ return i===5?palInvite(p):i===2?palGive(p):palRps(p);}
 const palWhy=(r,p)=>r.late?p.name+' 님이 대답이 없다.':r.bye?p.name+' 님이 나갔다.':'그만뒀다.';
 async function palGive(p){const S=G.S,ks=Object.keys(ITEMS).filter(k=>S.items[k]>0);if(!ks.length)return say('','가방에 줄 만한 것이 없다.');
  const i=await choose(ks.map(k=>({label:ITEMS[k].name,right:'x'+S.items[k],desc:ITEMS[k].desc})),{x:130,y:40,w:380});if(i<0)return;const k=ks[i],h=S.items[k],ns=[...new Set([1,Math.min(5,h),h])].filter(n=>n<=99),j=ns.length<2?0:await choose(ns.map(n=>n+'개'),{x:240,y:140,w:160});if(j<0)return;
@@ -73,6 +74,7 @@ async function rpsGame(p,id){for(let round=0;round<9;round++){const rid=id.slice
   if(win){roomMine(win===1?'이겼다!':'졌다...',1);return;}}}
 // ── 친구가 건 것 받기 ──
 async function roomInbox(){const R=G.room,q=R.inbox.shift(),p=R.pals.get(q.from),S=G.S;if(!p||Date.now()-q.at>30000)return;const yes=async(m)=>{sfx('secret');await say('',m);return(await choose([{label:'좋아!'},{label:'다음에'}],{x:400,y:200,w:200}))===0;};
+ if(q.t==='gi')return guildAsk(p,q,yes);if(q.t==='wo')return warAsk(p,q,yes);
  if(q.t==='g'){const it=typeof q.k==='string'&&Object.hasOwn(ITEMS,q.k)&&ITEMS[q.k],n=Number.isInteger(q.c)?clamp(q.c,0,99):0;if(!it||!n)return;const room=it.max?Math.max(0,it.max-(S.items[q.k]||0)):99,m=Math.min(n,room);
   if(!m){R.send({t:'ga',to:q.from,id:q.id,a:-1});return say('',`${p.name} 님이 ${it.name}을(를) 주려고 했지만, 이미 ${it.max}개나 있다.`);}
   const ok=await yes(`${p.name} 님이 ${it.name} ${m}개를 내밀었다! 받을까?`);if(ok&&Date.now()-q.at>36000)return say('','너무 늦었다. 다시 달라고 해 보자.');if(!await R.send({t:'ga',to:q.from,id:q.id,a:ok?m:0})||!ok)return;S.items[q.k]=(S.items[q.k]||0)+m;save();sfx('coin');return say('',`${it.name} ${m}개를 받았다!`);}
@@ -83,9 +85,9 @@ async function roomEnter(code,made){const R=G.room;if(!await R.join(code))return
 const roomLink=()=>location.origin+location.pathname+'#room='+G.room.code;
 const roomShow=()=>codeBox(`방 코드: ${G.room.code}\n친구가 메뉴의 "온라인"에서 이 코드를 넣으면 만날 수 있어요. 아래 글을 보내도 돼요.\n(코드를 아는 사람은 누구나 들어올 수 있으니 친구에게만!)`,`별씨앗 같이 하자! 방 코드: ${G.room.code}\n${roomLink()}`,[['복사',async(t,p)=>{t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true;}catch(e){ok=document.execCommand('copy');}p.textContent=ok?'복사했어요! 친구에게 보내세요.':'글자를 길게 눌러 직접 복사해 주세요.';}],['닫기',(t,p,end)=>end()]]);
 async function roomMenu(){const R=G.room;if(!R.can())return say('','여기서는 온라인을 쓸 수 없다. 인터넷 주소로 들어온 게임에서 된다.');
- if(!R.code){const i=await choose([{label:'방 만들기',desc:'코드가 나온다. 친구에게 알려 주자.'},{label:'코드로 들어가기',desc:'친구가 알려 준 코드를 넣는다.'}],{x:190,y:150,w:260});if(i===0)await roomEnter(roomNew(),1);if(i===1)await roomType();return;}
- const ps=[...R.pals.values()],i=await choose([{label:'말하기'},{label:'이모티콘'},{label:'방 코드 보기'},{label:'방에서 나가기',color:'#ff9f9f'},...ps.map(p=>({label:p.name,color:'#9fe0ff',right:p.st==='b'?'전투 중':p.map===G.S.map?'같은 곳':PLACE[p.map]||'첫 화면'}))],{x:120,y:84,w:400,under:()=>{box(120,20,400,58);text(`방 ${R.code} · ${R.pals.size+1}명`,320,38,{align:'center',color:'#ffd866'});}});
- if(i===0)roomSay();if(i===1)await roomEmote();if(i===2)await roomShow();if(i===3){R.leave();sfx('cancel');await say('','방에서 나왔다.');}if(i>3)await palMenu(ps[i-4]);}
+ if(!R.code){const i=await choose([{label:'방 만들기',desc:'코드가 나온다. 친구에게 알려 주자.'},{label:'코드로 들어가기',desc:'친구가 알려 준 코드를 넣는다.'},{label:'길드와 길드전',desc:'길드를 만들거나, 혼자 이글이와 연습한다.'}],{x:190,y:150,w:260});if(i===0)await roomEnter(roomNew(),1);if(i===1)await roomType();if(i===2)await guildMenu();return;}
+ const ps=[...R.pals.values()],i=await choose([{label:'말하기'},{label:'이모티콘'},{label:'방 코드 보기'},{label:'방에서 나가기',color:'#ff9f9f'},{label:'길드와 길드전',color:'#ffd866'},...ps.map(p=>({label:p.name,color:'#9fe0ff',right:p.st==='b'?'전투 중':p.map===G.S.map?'같은 곳':PLACE[p.map]||'첫 화면'}))],{x:120,y:84,w:400,under:()=>{box(120,20,400,58);text(`방 ${R.code} · ${R.pals.size+1}명`,320,38,{align:'center',color:'#ffd866'});}});
+ if(i===0)roomSay();if(i===1)await roomEmote();if(i===2)await roomShow();if(i===3){R.leave();sfx('cancel');await say('','방에서 나왔다.');}if(i===4)await guildMenu();if(i>4)await palMenu(ps[i-5]);}
 // 화면 왼쪽 위 단추. 링크(#room=코드)로 들어왔으면 게임을 시작한 뒤에 물어본다
 {const btn=document.createElement('button');btn.id='roomBtn';btn.style.cssText='display:none;position:fixed;z-index:3;font:16px G11,sans-serif;color:#fff;background:#14283ccc;border:2px solid #9fe0ff99;border-radius:8px;padding:6px 10px';const free=()=>G.scene==='world'&&M&&G.S&&!G.busy&&!G.layers.length&&!G.say.box;btn.onclick=()=>{btn.blur();if(free())script(roomMenu);};document.body.append(btn);
  addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.room.code&&free()&&!document.getElementById('code')&&!document.getElementById('cheat')){e.preventDefault();roomSay();}});

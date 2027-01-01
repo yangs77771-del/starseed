@@ -25,3 +25,5 @@
 학교와 4장의 몬스터, 마을 사람, 노래(school, snow, snowtown, icecave, palace, clock, starfield, icelake, queen, itl, itlast)는 Ninja Adventure 팩이고, 일부는 색을 바꿨다. 데굴이, 똑딱이, 깜빡별, 눈의 여왕, 이틀의 얼굴은 `tools/prepare_ch4.py`로 직접 그리거나 고쳤다. 학교 교실과 퍼즐 화면은 코드로 직접 그린다.
 
 보스 재탕 줄이기: 주인 뭉치와 그믐 뭉치 그림은 `tools/prepare_boss5.py`로 직접 그렸다(그 전에는 팩의 GiantRacoonGold). 꿀꺽이·붉은날개·쿵쿵이·먹물이·서리의 공격 동작은 Ninja Adventure 팩의 GiantFrog, TenguRed, GiantRacoon, SquidRed, GiantBlueSamurai이고 일부는 색을 바꿨다. 보스 무대 배경은 `js/stage.js`가 직접 그린다.
+
+길드전 보스 이글이 그림(GiantFlam)과 노래(40 - Crypt)는 Ninja Adventure 팩이다(`tools/prepare_guild.py`). 무대와 공격 그림은 코드로 직접 그렸다.
