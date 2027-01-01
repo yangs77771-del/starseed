@@ -13,10 +13,10 @@ const statusScreen=()=>panel('상태',()=>{const S=G.S,cs=crew(),h=cs.length>2?1
  text('무기: '+(solo()?S.flags.staff?'별등 지팡이':'없음':wepName(curWep())),260,434,{small:1,color:'#9fe0ff'});});
 async function itemScreen(){const S=G.S;let at=0;for(;;){const ks=Object.keys(ITEMS).filter(k=>S.items[k]>0),gs=Object.keys(GEAR).filter(k=>S.gear[k]),ms=Object.keys(MATS).filter(k=>S.mats[k]>0);if(!ks.length&&!gs.length&&!ms.length)return say('','가방이 텅 비어 있다.');
   at=await choose([...ks.map(k=>({k,label:ITEMS[k].name,right:'x'+S.items[k],desc:ITEMS[k].desc+(ITEMS[k].heal?' (확인: 사용)':'')})),...gs.map(k=>({label:GEAR[k].name,right:worn(k)?'착용 중':'장신구',desc:GEAR[k].desc})),...ms.map(k=>({label:MATS[k],right:'x'+S.mats[k],color:'#c9b98a',desc:'전리품. 대장간에서 무기 재료로 쓴다.'}))],{x:236,y:14,w:390,start:Math.min(at,ks.length+gs.length+ms.length-1)});
-  if(at<0)return;const k=ks[at];if(!k||!ITEMS[k].heal){sfx('cancel');continue;}
+  if(at<0)return;const k=ks[at];if(!k||!ITEMS[k].heal&&!ITEMS[k].live){sfx('cancel');continue;}
   if(ITEMS[k].party){S.items[k]--;for(const c of crew())S[HPK[c]]=Math.min(stats(c).hp,S[HPK[c]]+ITEMS[k].heal);sfx('heal');continue;}
   const cs=crew(),w=await choose(cs.map(c=>({label:NAME[c],right:`${Math.ceil(S[HPK[c]])}/${stats(c).hp}`,off:S[HPK[c]]>=stats(c).hp})),{x:300,y:220,w:270});
-  if(w<0)continue;const c=cs[w];S.items[k]--;S[HPK[c]]=Math.min(stats(c).hp,S[HPK[c]]+ITEMS[k].heal);sfx('heal');}}
+  if(w<0)continue;const c=cs[w];S.items[k]--;S[HPK[c]]=Math.min(stats(c).hp,S[HPK[c]]+(ITEMS[k].heal||Math.round(stats(c).hp*ITEMS[k].live)));sfx('heal');}}
 // ── 장신구: 칸을 고르고, 끼울 것을 고른다 ──
 async function accScreen(){let at=0;for(;;){const S=G.S,own=Object.keys(GEAR).filter(k=>S.gear[k]);if(!own.length)return say('','아직 가진 장신구가 없다.\n마을 상점에서 살 수 있다.');
   const info=()=>{box(236,14,390,52);text('장신구 (모두 함께 효과를 받는다)',254,30,{small:1,color:'#ffd866'});const cs=crew(),h=cs.length>2?52:56;box(236,452-cs.length*h-16,390,cs.length*h+18);cs.forEach((k,i)=>{const s=stats(k),y=452-(cs.length-i)*h;text(NAME[k],254,y,{small:1,color:'#9fe0ff'});text(`체력 ${s.hp}  방어 ${Math.round(s.def)}`,320,y,{small:1});text(`공격 ${Math.round(s.atk)}  마력 ${Math.round(s.mag)}`,320,y+24,{small:1});});};

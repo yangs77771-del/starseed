@@ -77,6 +77,6 @@ async function miruMenu(){let at=0,tries=0;for(;;){setScene('menu');G.fade=0;bgm
    setScene('menu');G.fade=0;tries=0;if(r==='friend'){bgm('ending');await say('미루','......흐윽. 흐아아앙.');await say('루미','응. 울어도 돼. 나도 울 거야.');await say('루미','이제 자도 돼, 미루. 이불은 같이 덮자.');}else{bgm('sad');await say('','거울이 깨졌다.\n물에는 이제 아무도 비치지 않는다.');await say('루미','이겼다! 하하! ...어라. 왜 하나도 안 슬프지?');}
    await result(LAST);break;}}}
 const result=l=>say('',`${{win:'쓰러뜨렸다',friend:'안아 주었다',lose:'졌다'}[l.r]}!  ${l.turn}턴, 맞은 횟수 ${l.hits}번\n루미 체력 ${l.hp}/${l.max}   미루 체력 ${l.left}, 마음 ${l.mercy}%`);
-function newRun(){G.S={lv:LUMI.lv,exp:0,pts:0,gold:0,job:'novice',hp:1,lhp:1,dhp:1,ranks:{},slots:[],items:{stew:3,candy:2,bread:3},gear:{},acc:[],weps:[{id:'stick',q:50,enh:0}],wep:0,mats:{},books:{},luck:{},uses:{},flags:{lumi:1,dodgeHint:1},kills:0,friends:0};}
+function newRun(){G.S={lv:LUMI.lv,exp:0,pts:0,gold:0,job:'novice',hp:1,lhp:1,dhp:1,ranks:{},slots:[],items:{stew:3,candy:2,bread:3,feather:2,talis:2},gear:{},acc:[],weps:[{id:'stick',q:50,enh:0}],wep:0,mats:{},books:{},luck:{},uses:{},flags:{lumi:1,dodgeHint:1},kills:0,friends:0};}
 loadAll().then(()=>{try{const v=parseFloat(localStorage.getItem('starseed_vol'));if(!isNaN(v))G.vol=v;}catch(e){}makeMiru();newRun();setScene('menu');if(!window.NOAUTO)menu();requestAnimationFrame(loop);}).catch(e=>{g.fillStyle='#fff';g.font='20px sans-serif';g.fillText('불러오기 실패: '+e.message,20,40);});
 G.step=async(n=1)=>{for(let i=0;i<n;i++){tick();await null;await null;await null;await null;}};
