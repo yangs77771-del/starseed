@@ -10,7 +10,7 @@ MAPS.palace=()=>{const m=snowy(newMap(36,28)),F=G.S.flags;m.name='눈의 궁전'
  put(m,'stove4',4,12);put(m,'pile4',3,12);put(m,'pile4',3,13);put(m,'potA',9,12);put(m,'mail4',27,12);put(m,'books4',29,11);put(m,'shelfA',31,11);put(m,'crateB',3,19);put(m,'crateC',4,19);put(m,'chestA',9,19);
  wild(m,431,rs,cl,['iRock','sRock'],['cubeB','sStone2','cryB'],['sTuft2','sTuft','sBall']);
  m.foes=[[['sowl'],28,17],[['frostw'],7,17],[['sowl','frostw'],15,22],[['frostw','frostw'],5,14],[['sowl','sowl'],30,14]];
- m.chests=[{id:'q1',x:32,y:19,item:'oden',n:4},{id:'q2',x:26,y:19,gold:2200},{id:'q3',x:14,y:24,item:'cocoa',n:3}];
+ m.chests=[{id:'q1',x:32,y:19,item:'oden',n:4},{id:'q2',x:26,y:19,gold:900},{id:'q3',x:14,y:24,item:'cocoa',n:3}];
  const Q=(x,y,w,run,h=1)=>m.spots.push({x,y,w,h,run});Q(20,21,2,saveTalk);Q(4,12,1,fireTalk);Q(27,12,1,wordTalk);Q(9,19,1,gloveTalk);Q(29,12,2,()=>say('',pick(['책장이 가득하다. 전부 같은 제목이다.\n"손님이 오면 할 말 1", "손님이 오면 할 말 2"...','"손님이 오면 할 말 47: 추우시죠? (X) 저도요! (O)"'])));
  secret4(m,'diary4',32,13,'책장 틈에 작은 공책이 끼어 있다. "여왕의 일기. 보면 얼림."\n...봤다. "오늘도 아무도 안 왔다. 왕관을 닦았다."\n천 년 치가 전부 똑같다.');
  if(!F.queenMet)m.boss={id:'hid4',x:18,y:6,zone:[12,10,12,2],run:queenScene};else if(!F.hid4)m.npcs.push({sheet:'hid4',x:18,y:5,big:true,run:queenTalk});else m.npcs.push({img:'snowq',x:17,y:6,run:queenKid});
@@ -41,7 +41,7 @@ async function feastScene(){const F=G.S.flags;await say('눈의 여왕','찾았�
 MAPS.clock4=()=>{const m=newMap(24,31),F=G.S.flags,on=timeOn();m.name='멈춘 시계탑';m.bgm='clock';m.floor=[11,19];m.pathShift=11;m.pathShiftY=7;m.dark=true;m.mul=on?'#c8c0dc':'#9a9cc8';m.tint='rgba(20,20,70,.2)';
  const rs=[[10,2,3,29],[4,21,16,2],[4,12,16,2]],cl=[[3,18,18,8],[3,10,18,7],[6,2,12,7]];rs.forEach(q=>paint(m,'path',...q));put(m,'saveStatue',14,25);put(m,'crateA',4,19);put(m,'crateB',5,19);put(m,'crateC',18,24);put(m,'barrel',19,24);
  wild(m,433,[...rs,[13,25,4,3]],cl,['shelfA','shelfB','shelfC'],['crateA','crateB','potA'],['pebbleD']);if(!F.gear4)shut(m,1,17,22,1,'crateA');
- m.foes=[[['cog'],6,22],[['coldfire'],17,21],[['cog','coldfire'],6,13],[['coldfire','coldfire'],17,12],[['cog','cog'],15,15]];m.chests=[{id:'k1',x:19,y:19,item:'potato',n:4},{id:'k2',x:4,y:24,gold:2600},{id:'k3',x:19,y:11,item:'ward',n:4},{id:'k4',x:4,y:16,item:'cocoa',n:3}];
+ m.foes=[[['cog'],6,22],[['coldfire'],17,21],[['cog','coldfire'],6,13],[['coldfire','coldfire'],17,12],[['cog','cog'],15,15]];m.chests=[{id:'k1',x:19,y:19,item:'potato',n:4},{id:'k2',x:4,y:24,gold:1000},{id:'k3',x:19,y:11,item:'ward',n:4},{id:'k4',x:4,y:16,item:'cocoa',n:3}];
  m.spots=[{x:14,y:26,w:2,h:1,run:saveTalk}];secret4(m,'awl4',19,16,'공구 상자 밑에 얼음 송곳이 떨어져 있다.\n"궁전 얼음 깨는 용. 사람한테 쓰지 말 것."');
  m.ground=(cx,cy)=>{for(const[x,y,r,s]of[[3,20,40,1],[20,14,52,-1],[4,11,34,-1],[19,24,30,1],[7,3,44,1],[16,4,36,-1]]){g.globalAlpha=.5;const b={x:x*TS-cx+24,y:y*TS-cy+24,t:on?G.t*.25:0,sp:s};gearB(r,'#a88040')(b);g.globalAlpha=1;}
   const X=11.5*TS-cx,Y=1.2*TS-cy;glow(X,Y+40,120,on?'255,226,120':'140,170,255',.4);g.fillStyle='#6a4a34';g.beginPath();g.arc(X,Y+30,84,0,7);g.fill();g.fillStyle='#f4ead0';g.beginPath();g.arc(X,Y+30,74,0,7);g.fill();for(let i=0;i<12;i++){const a=i*.5236;g.fillStyle='#6a4a34';g.fillRect(X+Math.sin(a)*62-3,Y+30-Math.cos(a)*62-3,6,6);}const hand=(a,l,w)=>{g.save();g.translate(X,Y+30);g.rotate(a);g.fillStyle='#3a2a3a';g.fillRect(-w/2,-l,w,l+6);g.restore();},mn=on?((G.t/600)%60):59;hand(mn/60*6.283,56,5);hand((on?mn/720:11.98/12)*6.283,36,8);};
@@ -66,7 +66,7 @@ MAPS.starfield=()=>{const m=snowy(newMap(42,24)),F=G.S.flags;m.name='별밭';m.b
  const rs=[[5,8,2,14],[5,8,14,2],[17,8,2,9],[17,15,18,2],[33,4,2,13]],cl=[[3,13,9,8],[9,5,10,7],[14,11,9,9],[23,11,9,9],[30,4,9,10]];rs.forEach(q=>paint(m,'path',...q));put(m,'saveStatue',9,18);put(m,'sTree',26,11);
  wild(m,443,rs,cl,['sRound','sPine','iRock'],SSMALL,['sTuft','sTuft2']);if(consts()<2)shut(m,25,10,16,1);
  m.foes=[[['nightcap'],8,16],[['nightcap'],16,18],[['nightcap','nightcap'],21,13],[['nightcap','coldfire'],28,17],[['nightcap','nightcap'],35,11]];
- m.chests=[{id:'w1',x:12,y:6,item:'oden',n:4},{id:'w2',x:22,y:18,gold:3000},{id:'w3',x:30,y:18,item:'ward',n:5},{id:'w4',x:37,y:6,item:'potato',n:5}];
+ m.chests=[{id:'w1',x:12,y:6,item:'oden',n:4},{id:'w2',x:22,y:18,gold:1200},{id:'w3',x:30,y:18,item:'ward',n:5},{id:'w4',x:37,y:6,item:'potato',n:5}];
  const st=[[4,15],[10,14],[10,10],[16,6],[15,13],[21,17],[24,14],[31,8]];m.spots=[{x:9,y:19,w:2,h:1,run:saveTalk}];st.forEach(([x,y],i)=>{paint(m,'block',x,y,1,1);m.spots.push({x,y,w:1,h:1,run:()=>starTag(i)});});
  for(const[k,x,y,L]of[['cs1',13,10,0],['cs2',30,12,2]]){paint(m,'block',x,y,1,1);m.spots.push({x,y,w:1,h:1,run:()=>constTalk(k,L)});}
  m.objs=m.objs.filter(o=>{const q=OBJ[o.n];return!st.concat([[13,10],[30,12]]).some(([x,y])=>o.x<=x&&o.x+q[3]>x&&o.y<=y&&o.y+q[4]>y&&!q[5]);});

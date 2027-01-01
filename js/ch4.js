@@ -58,7 +58,7 @@ MAPS.oldroad=()=>{const m=snowy(newMap(42,24)),F=G.S.flags;m.name='눈 내리는
  wild(m,401,rs,cl,STREE,SSMALL,SDECO);
  if(!F.foot4)shut(m,20,11,20,1);
  m.foes=[[['flurry'],9,13],[['slush'],12,8],[['flurry','slush'],18,13],[['flurry','flurry'],24,14],[['slush','slush'],29,10]];
- m.chests=[{id:'o1',x:11,y:4,item:'rainsoup',n:3},{id:'o2',x:13,y:18,gold:1200},{id:'o3',x:30,y:18,item:'tonic',n:4},{id:'o4',x:24,y:4,item:'ward',n:3}];
+ m.chests=[{id:'o1',x:11,y:4,item:'rainsoup',n:3},{id:'o2',x:13,y:18,gold:500},{id:'o3',x:30,y:18,item:'tonic',n:4},{id:'o4',x:24,y:4,item:'ward',n:3}];
  m.spots=[{x:8,y:18,w:2,h:1,run:saveTalk},{x:7,y:20,w:1,h:2,run:()=>say('','→ 눈꽃 마을. 걸어서 사흘, 썰매로 삼 분.\n(썰매는 하나뿐. 쓰고 나서 제자리에!)')},{x:36,y:7,w:2,h:2,run:sledTalk}];
  if(!F.road4)m.boss={id:'lumi',x:1,y:1,hide:1,zone:[4,16,2,2],run:roadScene};
  if(!F.foot4)m.door={x:27,y:11,w:2,h:1,hide:1,run:footTalk};
@@ -68,8 +68,8 @@ async function roadScene(){const F=G.S.flags;F.road4=1;delete M.boss;await say('
 async function footTalk(){const F=G.S.flags;if(!F.footSeen){F.footSeen=1;await say('','길이 끊겼다. 눈 위에 발자국이 네 갈래로 흩어져 있다.\n일부러 헷갈리게 만든 것 같다.');await say('도리','따라오지 말라는 거네. 그럼 더 따라가야지!');await say('루미','하루 발자국이랑 똑같은 걸 찾으면 돼. 걸음 폭이랑 모양을 잘 봐!');}
  if(!await footPuzzle())return say('도리','눈이 더 쌓이기 전에 다시 보자.');F.foot4=1;openDoor();await say('','진짜 발자국을 찾았다. 나무 뒤로 좁은 길이 이어진다.');await say('루미','...이 발자국, 여기서 한참 서 있었어.\n뒤를 돌아본 것 같아.');save();}
 async function sledTalk(){const F=G.S.flags;if(!F.sled){await say('','낡은 썰매다. 손잡이에 이름이 새겨져 있다. "모두의 것"');await say('도리','내가 앞! 내가 앞에 탈래!');await say('루미','도리가 앞에 앉으면 앞이 안 보여...');await say('하루','내가 앞. 둘은 꽉 잡아.');}
- const c=await choose([{label:'아직'},{label:'썰매를 탄다!',desc:'좌우로 바위를 피하고, 별빛을 줍고, 언덕에서는 확인으로 점프!'}],{x:170,y:180,w:320});if(c!==1)return;await fadeTo(1);const first=!F.sled,r=await sledGame(first);const gd=r.got*(first?40:8);G.S.gold+=gd;F.sledBest=Math.max(F.sledBest||0,r.got);F.sled=1;await fadeTo(1);enterMap('snowtown',20,25,1);await fadeTo(0);
- await say('',`별빛 ${r.got}개를 주웠다! 골드 ${gd}.\n${r.bump?`${r.bump}번 넘어졌다.`:'한 번도 안 넘어졌다!'}`);if(first){await say('도리',r.bump>3?'...엉덩이가 네 조각 났어.':'한 번 더! 한 번 더 타자!');await townScene();}save();}
+ const c=await choose([{label:'아직'},{label:'썰매를 탄다!',desc:'좌우로 바위를 피하고, 별빛을 줍고, 언덕에서는 확인으로 점프!'}],{x:170,y:180,w:320});if(c!==1)return;await fadeTo(1);const first=!F.sled,r=await sledGame(first);const gd=first?r.got*25:Math.max(0,r.got-(F.sledBest||0))*25;G.S.gold+=gd;F.sledBest=Math.max(F.sledBest||0,r.got);F.sled=1;await fadeTo(1);enterMap('snowtown',20,25,1);await fadeTo(0);
+ await say('',`별빛 ${r.got}개를 주웠다! ${gd?`골드 ${gd}.`:'골드는 기록을 깨야 나온다.'}\n${r.bump?`${r.bump}번 넘어졌다.`:'한 번도 안 넘어졌다!'}`);if(first){await say('도리',r.bump>3?'...엉덩이가 네 조각 났어.':'한 번 더! 한 번 더 타자!');await townScene();}save();}
 // 썰매: 길이 멀리서 다가온다 (가짜 3차원)
 function sledGame(first){const CAP=first?[[30,'도리','간다아아아!'],[260,'루미','하루, 바위! 바위!!'],[520,'도리','저 언덕! 확인 눌러서 뛰어!'],[820,'루미','눈사람이 손을 흔들었어. ...어? 눈사람이?'],[1120,'루미','저기 봐. 마을이야. 불이 켜져 있어!'],[1330,'하루','...근데 연기가, 안 움직여.']]:[];
  bgm('snow');G.fade=1;fadeTo(0,20);const ob=[],END=1500,bend=t=>Math.sin(t/190)*.9+Math.sin(t/83)*.35;
@@ -100,7 +100,7 @@ MAPS.snowtown=()=>{const m=snowy(newMap(42,28)),F=G.S.flags,on=timeOn();m.name='
  if(F.degul==='friend')m.npcs.push({sheet:'degul',x:25,y:20,big:true,run:degulChat});
  if(F.hid4||F.feast&&on)N('snowq',17,10,queenKid);
  m.foes=F.degul?[]:[[['slush'],33,17]];
- m.chests=[{id:'t1',x:35,y:16,item:'potato',n:3},{id:'t2',x:6,y:11,gold:1500},{id:'t3',x:27,y:23,item:'oden',n:3}];
+ m.chests=[{id:'t1',x:35,y:16,item:'potato',n:3},{id:'t2',x:6,y:11,gold:600},{id:'t3',x:27,y:23,item:'oden',n:3}];
  m.spots=[{x:23,y:17,w:2,h:1,run:saveTalk},{x:13,y:17,w:1,h:1,run:()=>smithTalk(4)},{x:16,y:17,w:1,h:1,run:()=>say('',on?'냄비에서 김이 모락모락 난다. 어묵 냄새다.':'냄비 위의 김이 그대로 멈춰 있다.\n손으로 만지니 솜사탕 같다.')},{x:33,y:12,w:2,h:2,run:()=>say('','곰 석상이다. 목도리를 두르고 있다.\n"눈꽃 마을. 내일 또 만나요."')}];
  if(!F.degul){m.boss={id:'degul',x:21,y:4,zone:[17,5,8,2],run:degulScene};}
  m.ground=(cx,cy)=>icePond(6,20,6,4,cx,cy);m.sky=(x,y)=>{skySnow(x,y,80,.9,.4,!on);if(!on)nightTint('rgba(110,150,220,.13)');};
@@ -125,7 +125,7 @@ MAPS.icecave=()=>{const m=snowy(newMap(38,28),1),F=G.S.flags;m.name='고드름 �
  put(m,'saveStatue',21,21);for(const[x,y]of[[14,17],[23,18],[4,12],[33,12]])put(m,x%2?'cryB':'cryP',x,y);put(m,'ore',5,19);put(m,'ore',31,20);put(m,'bear',13,8);put(m,'bear',23,8);
  wild(m,419,rs,cl,['iRock','sRock','iRock'],['sStone','cubeB','cryB'],['sTuft2','sBall']);if(mems()<3)shut(m,11,6,16,1);
  m.foes=[[['icebug'],15,13],[['mole'],24,14],[['icebug','mole'],8,17],[['mole','mole'],29,17],[['icebug','icebug'],9,8],[['icebug','mole'],28,9]];
- m.chests=[{id:'i1',x:6,y:22,item:'cocoa',n:3},{id:'i2',x:32,y:22,gold:1800},{id:'i3',x:14,y:22,item:'potato',n:3},{id:'i4',x:34,y:7,item:'ward',n:4}];
+ m.chests=[{id:'i1',x:6,y:22,item:'cocoa',n:3},{id:'i2',x:32,y:22,gold:700},{id:'i3',x:14,y:22,item:'potato',n:3},{id:'i4',x:34,y:7,item:'ward',n:4}];
  m.spots=[{x:21,y:22,w:2,h:1,run:saveTalk},{x:5,y:5,w:2,h:2,run:()=>memSpot('d')},{x:31,y:5,w:2,h:2,run:()=>memSpot('l')},{x:17,y:10,w:1,h:1,run:()=>memSpot('h')}];paint(m,'block',5,5,2,2);paint(m,'block',31,5,2,2);paint(m,'block',17,10,1,1);
  secret4(m,'crown4',12,23,'얼음 속에 반짝이는 것이 박혀 있다.\n...부러진 왕관 조각이다. 엄청 비싸 보인다.');
  m.ground=(cx,cy)=>{for(const[x,y,k,c]of[[5,5,'sk4d','255,150,110'],[31,5,'sk4l','255,226,120'],[16.5,9.3,'sk4h','140,190,255']]){const X=x*TS-cx,Y=y*TS-cy,on=F[k];if(k==='sk4h'&&mems()<2&&!on)continue;glow(X+48,Y+50,on?60:86+Math.sin(G.t/18+x)*8,c,on?.25:.55);g.fillStyle='#4a86c0';g.beginPath();g.moveTo(X+6,Y+96);g.lineTo(X+14,Y+22);g.lineTo(X+46,Y-14);g.lineTo(X+80,Y+18);g.lineTo(X+92,Y+96);g.fill();g.fillStyle=on?'#cfe6f8':'#a4d4f4';g.beginPath();g.moveTo(X+12,Y+92);g.lineTo(X+20,Y+26);g.lineTo(X+46,Y-4);g.lineTo(X+74,Y+22);g.lineTo(X+84,Y+92);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(X+26,Y+80);g.lineTo(X+30,Y+30);g.lineTo(X+42,Y+14);g.lineTo(X+38,Y+80);g.fill();if(!on)star(X+50,Y+52,10+Math.sin(G.t/14)*2,`rgb(${c})`);}};

@@ -12,7 +12,7 @@ Object.assign(MAPS,{
   wild(m,131,rs,cl,['pinkRound','round','rock'],['bush','fern'],['flower3','pebbleD','grass']);
   m.foes=[[['drop'],8,14],[['drop'],22,14],[['drop','drop'],27,12]];
   if(F.starlit)m.foes.push([['minnow'],33,9],[['axo'],35,16],[['minnow','axo'],38,8]);
-  m.chests=[{id:'u1',x:5,y:16,item:'skewer',n:3},{id:'u2',x:27,y:17,item:'tonic',n:3},{id:'u3',x:32,y:17,item:'skewer',n:4},{id:'u4',x:40,y:7,gold:500}];
+  m.chests=[{id:'u1',x:5,y:16,item:'skewer',n:3},{id:'u2',x:27,y:17,item:'tonic',n:3},{id:'u3',x:32,y:17,item:'skewer',n:4},{id:'u4',x:40,y:7,gold:300}];
   m.spots=[{x:12,y:13,w:2,h:1,run:saveTalk},{x:16,y:9,w:1,h:1,run:wetLamp},{x:14,y:19,w:1,h:1,run:()=>say('','글씨가 거꾸로 적혀 있다.\n".을마 리무달" ...물에 비친 간판이다.')},{x:19,y:16,w:1,h:1,run:()=>say('루미','우물 속에... 하늘이 있어. 저 위가 진짜 우리 마을이구나.')},
    {x:4,y:9,w:4,h:1,run:()=>say('','문이 물처럼 일렁인다. 손이 그냥 통과한다.\n안에는 아무것도 비쳐 있지 않다.')}];
   ember(m,'e1',25,10);ember(m,'e2',11,10);ember(m,'e3',18,22);
@@ -24,7 +24,7 @@ Object.assign(MAPS,{
   paint(m,'water',3,19,40,4);put(m,'saveStatue',5,12);put(m,'lighthouse',39,3);put(m,'rock',8,8);put(m,'stump',12,16);put(m,'board',16,15);
   wild(m,149,rs,cl,['rock','crag','round'],['bush','fern'],['pebbleD','grass','pebbleD']);
   m.foes=[[['wetlamp'],10,10],[['shellin'],13,14],[['wetlamp','minnow'],21,16],[['shellin','axo'],28,5],[['wetlamp','shellin'],36,14]];
-  m.chests=[{id:'s1',x:3,y:16,item:'skewer',n:3},{id:'s2',x:27,y:17,item:'tonic',n:3},{id:'s3',x:33,y:4,item:'dango',n:3},{id:'s4',x:42,y:15,gold:700}];
+  m.chests=[{id:'s1',x:3,y:16,item:'skewer',n:3},{id:'s2',x:27,y:17,item:'tonic',n:3},{id:'s3',x:33,y:4,item:'dango',n:3},{id:'s4',x:42,y:15,gold:400}];
   m.spots=[{x:5,y:13,w:2,h:1,run:saveTalk},{x:16,y:15,w:1,h:1,run:()=>say('','아빠의 글씨다. "등대 문은 빛으로 연다.\n거울을 하나 돌리면 옆 거울도 따라 돈다. 루미는 금방 풀겠지."')}];
   for(let i=0;i<4;i++){const[x,y]=MIRRORS[i];paint(m,'block',x,y,1,1);m.spots.push({x,y,w:1,h:1,run:()=>turnMirror(i)});}paint(m,'block',LAMP0[0],LAMP0[1],1,1);m.spots.push({x:LAMP0[0],y:LAMP0[1],w:1,h:1,run:()=>say('','꺼지지 않은 작은 등이다. 위로 가느다란 빛이 나온다.\n거울에 비춰서 등대까지 보내면 될 것 같다.')});
   m.beam=1;if(!F.beam)m.door={x:40,y:10,w:1,h:1,hide:1,run:()=>say('','등대 문이 굳게 닫혀 있다.\n문 위의 유리알이 빛을 기다리는 것 같다.')};

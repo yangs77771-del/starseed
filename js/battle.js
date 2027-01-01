@@ -57,7 +57,7 @@ const tryKey=id=>id==='scare'?'scareTry':ENEMIES[id].help||ENEMIES[id].roul?'try
 const easeFor=id=>{if(id==='scare')return easeOf(G.S);const n=G.S.flags[tryKey(id)]||0;return(ENEMIES[id].roul?EASE2:HELP).find(q=>n>=q[0])||[0,1,1];};
 const jong=w=>(w.charCodeAt(w.length-1)-44032)%28>0; // 받침이 있는가
 async function startBattle(ids,o={}){const S=G.S,back=BGM.name;
- for(;;){const before=JSON.stringify(S);const r=await runBattle(ids);
+ for(;;){const before=JSON.stringify(S);const go=runBattle(ids);if(B&&o.pay)B.opt.pay=o.pay;const r=await go;
   if(r==='win'){B=null;G.scene='world';setScene('world');G.fade=1;bgm(back);await fadeTo(0);return'win';}
   const lost=()=>{const k=tryKey(ids[0]);if(k){S.flags[k]=(S.flags[k]||0)+1;save();}}; // 진 횟수는 되돌리지 않는다
   if(o.canLose){restore(S,before);lost();B=null;setScene('world');G.fade=1;bgm(back);await fadeTo(0);return'lose';}
@@ -245,9 +245,9 @@ function hurt(b){const al=alive(),bf=B.buff,tank=(bf.taunt||bf.behind)&&al.find(
  B.hits++;let held3=0;if(d>=m.hp&&B.saves>0){B.saves--;held3=1;d=Math.max(0,Math.ceil(m.hp)-1);G.flash=.7;sfx('secret');popup(`등불! (${B.saves}번 남음)`,{x:m.x+60,y:m.y+30,e:{}},'#ffe27a');}
  B.took[m.k]=(B.took[m.k]||0)+d;m.hp=Math.max(0,m.hp-d);m.shake=16;B.inv=held3?90:worn('coat')?64:40;G.shake=5;sfx('hurt');popup(d,{x:m.x+40,y:m.y+60,e:{}},'#ff7a7a');if(m.hp<=0)m.pose='down';}
 async function endWin(){const S=G.S;G.lastHits=B.hits;B.mode='act';for(const m of B.party){const f=Math.round(m.st.hp*(m.hp>0?.12:.25));m.hp=clamp(m.hp+f,1,m.st.hp);m.pose='cast';}
- bgm(null);sfx('win');const ex=B.exp||0,go=B.gold||0;S.gold+=go;S.exp+=ex;for(const m of B.party)S[HPK[m.k]]=m.hp;
+ bgm(null);sfx('win');const ex=B.exp||0,pay=(B.opt&&B.opt.pay)??1,go=Math.round((B.gold||0)*pay);S.gold+=go;S.exp+=ex;for(const m of B.party)S[HPK[m.k]]=m.hp;
  const got={};let bk=null;for(const f of B.foes){const e=f.e;if(e.drop){const n=e.boss?1:1+(Math.random()<.45?1:0);got[e.drop]=(got[e.drop]||0)+n;S.mats[e.drop]=(S.mats[e.drop]||0)+n;}if(e.book&&!S.books[e.book]){const c=S.luck[e.book]=(S.luck[e.book]||0)+1;if(Math.random()<c*.12)bk=e.book;}}
- await note(`싸움이 끝났다! 경험치 ${ex}, ${go}골드.`+(Object.keys(got).length?'\n전리품: '+Object.entries(got).map(([k,n])=>`${MATS[k]} x${n}`).join(', '):''));
+ await note(`싸움이 끝났다! 경험치 ${ex}, ${go}골드.`+(pay<1&&go?' (재대결)':'')+(Object.keys(got).length?'\n전리품: '+Object.entries(got).map(([k,n])=>`${MATS[k]} x${n}`).join(', '):''));
  if(Math.random()<.08*B.foes.length&&!B.foes[0].e.boss){S.items.ward=(S.items.ward||0)+1;await note('강화 보호권을 주웠다!');}
  if(bk){S.books[bk]=1;sfx('secret');await note(`스킬북 "${SKILLS[bk].name}"을 얻었다!\n메뉴의 스킬에서 배울 수 있다.`);}
  if(B.awk){sfx('power');G.flash=1;await note(`${SKILLS[B.awk].name}이(가) 각성했다! 위력이 크게 올랐다!`.replace('이(가)',(SKILLS[B.awk].name.charCodeAt(SKILLS[B.awk].name.length-1)-44032)%28?'이':'가'));}

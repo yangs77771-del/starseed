@@ -86,7 +86,7 @@ const MAPS={
   m.exits=[{x:19,y:29,w:2,h:1,to:'ruins',tx:41,ty:2,dir:0,half:1},{x:19,y:0,w:2,h:1,to:'lair',tx:9,ty:13,dir:1,half:1}];return m;},
 };
 function enterMap(n,x,y,dir,half){const S=G.S;M=MAPS[n]();M.id=n;S.map=n;Object.assign(P,{x:x*TS+(half?TS/2:0),y:y*TS,dir,moving:false});P.trail=[];for(let i=0;i<36;i++)P.trail.push([P.x,P.y,dir]);
- M.foes=M.foes.map(([ids,fx,fy])=>({ids,x:fx*TS,y:fy*TS,hx:fx*TS,hy:fy*TS,dir:0,t:Math.random()*100|0,vx:0,vy:0}));
+ M.foes=M.foes.map(([ids,fx,fy])=>({ids,key:n+fx+','+fy,x:fx*TS,y:fy*TS,hx:fx*TS,hy:fy*TS,dir:0,t:Math.random()*100|0,vx:0,vy:0}));
  (M.chests||[]).forEach(c=>{M.block[c.y*M.w+c.x]=1;});M.npcs.forEach(c=>paint(M,'block',c.big?c.x-1:c.x,c.y,c.big?2:1,1));setDoor();M.title=150;M.grace=60;bgm(M.bgm);save();}
 const solid=(x,y)=>{const i=Math.floor(x/TS),j=Math.floor(y/TS);return i<0||j<0||i>=M.w||j>=M.h||!!M.block[j*M.w+i];};
 const freeAt=(x,y)=>!solid(x+11,y+26)&&!solid(x+37,y+26)&&!solid(x+11,y+45)&&!solid(x+37,y+45);
@@ -116,7 +116,9 @@ function worldUpdate(active){if(!M)return;if(M.title>0)M.title--;if(!active){P.m
   const c=(M.chests||[]).find(c=>c.x===tx&&c.y===ty);if(c){script(()=>openChest(c));return;}
   const s=M.spots.find(s=>tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h);if(s)script(async()=>s.run());}}
 async function openChest(c){const S=G.S;if(S.flags[c.id])return say('','텅 비어 있다.');S.flags[c.id]=1;sfx('secret');if(c.gold){S.gold+=c.gold;await say('',`${c.gold}골드를 찾았다!`);}else{S.items[c.item]=(S.items[c.item]||0)+c.n;await say('',`${ITEMS[c.item].name} ${c.n}개를 찾았다!`);}}
-async function encounter(f){sfx('spirit');G.flash=.7;await wait(20);const r=await startBattle(f.ids);if(r==='win'){M.foes=M.foes.filter(q=>q!==f);M.grace=70;}}
+// 같은 자리의 몬스터를 다시 이기면 골드가 줄어든다. 경험치와 전리품은 그대로다
+const PAY=[1,.5,.25];
+async function encounter(f){sfx('spirit');G.flash=.7;await wait(20);const fg=G.S.flags.fg||{},c=fg[f.key]||0;const r=await startBattle(f.ids,{pay:PAY[Math.min(c,PAY.length-1)]});if(r==='win'){if(c<PAY.length-1)G.S.flags.fg={...G.S.flags.fg,[f.key]:c+1};save();M.foes=M.foes.filter(q=>q!==f);M.grace=70;}}
 function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.x+24-320,0,Math.max(0,W-640))),cy=Math.round(clamp(P.y+24-240,0,Math.max(0,H-480)));M.cx=cx;M.cy=cy;
  const fl=IMG.TilesetFloor,wa=IMG.TilesetWater,sh=M.pathShift||0;
  const at=k=>(x,y)=>M[k][clamp(y,0,M.h-1)*M.w+clamp(x,0,M.w-1)];

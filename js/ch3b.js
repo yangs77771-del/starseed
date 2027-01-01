@@ -16,7 +16,7 @@ Object.assign(MAPS,{
   put(m,'saveStatue',20,9);put(m,'crateB',9,7);put(m,'fishTub',10,7);put(m,'sack',8,12);put(m,'signLong',30,12);put(m,'lampR',8,8);put(m,'lampR',8,11);
   wild(m,211,rs,cl,['pine','round','rock'],['bush','fern'],['grass','pebbleD','flower3']);
   m.foes=[[['fog'],27,6],[['fog','fog'],24,14],[['fog'],14,13],[['fog','fog'],14,6]];
-  m.chests=[{id:'f1',x:30,y:5,item:'dango',n:3},{id:'f2',x:21,y:15,item:'tonic',n:3},{id:'f3',x:17,y:4,gold:600}];
+  m.chests=[{id:'f1',x:30,y:5,item:'dango',n:3},{id:'f2',x:21,y:15,item:'tonic',n:3},{id:'f3',x:17,y:4,gold:350}];
   m.npcs=[{img:'va',x:10,y:8,run:boatTalk}];
   m.spots=[{x:20,y:10,w:2,h:1,run:saveTalk},{x:5,y:9,w:2,h:1,run:boatTalk},{x:30,y:12,w:3,h:1,run:()=>say('','안개 나루. "별등이 보이면 배를 띄우고,\n안 보이면 기다린다. - 나루지기"\n나루지기의 이름은 오래전에 긁혀 나갔다.')}];
   if(!F.ch3)m.boss={id:'grinb',x:1,y:1,hide:1,zone:[28,8,3,4],run:ferryScene};
@@ -26,7 +26,7 @@ Object.assign(MAPS,{
   put(m,'home',8,5);put(m,'bakery',14,5);put(m,'store',23,5);put(m,'tan',29,5);put(m,'saveStatue',23,12);put(m,'anvil',13,13);put(m,'berryTub',26,8);put(m,'cart',30,12);put(m,'flagY',17,12);put(m,'flagR',21,12);put(m,'flagG',17,3);put(m,'flagP',21,3);
   wild(m,223,rs,cl,['oakTree','round','round'],['bush','fern'],['flower','flower2','flower3','flower','grass']);
   m.foes=[[['grin'],11,20],[['haha'],27,20],[['grin','haha'],30,19]];if(F.grinb)m.foes.push([['haha','haha'],9,13]);
-  m.chests=[{id:'n1',x:8,y:21,item:'rainsoup',n:2},{id:'n2',x:31,y:21,gold:900},{id:'n3',x:34,y:13,item:'sunbun',n:3},{id:'n4',x:7,y:13,item:'ward',n:3}];
+  m.chests=[{id:'n1',x:8,y:21,item:'rainsoup',n:2},{id:'n2',x:31,y:21,gold:500},{id:'n3',x:34,y:13,item:'sunbun',n:3},{id:'n4',x:7,y:13,item:'ward',n:3}];
   const N=(img,x,y,run)=>m.npcs.push({img,x,y,run});
   if(F.grinb){N('shop',24,9,()=>shopTalk(3));N('smith',12,12,()=>smithTalk(3));N('vc',16,13,kidB);N('vd',10,9,granB);N('vb',15,9,auntB);if(F.grinb==='friend')m.npcs.push({sheet:'grinb',x:27,y:14,big:true,run:grinbChat});}
   m.spots=[{x:23,y:13,w:2,h:1,run:saveTalk},{x:18,y:24,w:2,h:1,run:()=>boatTalk(1)},{x:30,y:7,w:2,h:1,run:studioDoor},{x:23,y:7,w:3,h:1,run:()=>F.grinb&&shopTalk(3)},{x:13,y:13,w:1,h:1,run:()=>F.grinb&&smithTalk(3)},{x:8,y:7,w:4,h:1,run:()=>say('',wet?'안에서 코 고는 소리가 난다. 실컷 울고 자는 모양이다.':'창문마다 웃는 얼굴이 그려져 있다.\n안에서 접시 깨지는 소리. 그리고 웃음소리.')}];
@@ -38,7 +38,7 @@ Object.assign(MAPS,{
   put(m,'saveStatue',15,16);m.sky=(cx,cy)=>drawFrames(cx,cy);put(m,'crateC',8,4);
   wild(m,227,[...rs,[14,15,4,3]],cl,['shelfA','shelfB','shelfC'],['potA','chestA','crateB'],['pebbleD']);
   m.foes=[[['flashb'],6,12],[['film'],19,12],[['flashb','film'],17,8]];if(F.cam)m.foes.push([['film','film'],8,9]);
-  m.chests=[{id:'c1',x:4,y:14,item:'sunbun',n:3},{id:'c2',x:21,y:14,item:'tonic',n:3},{id:'c3',x:22,y:8,gold:1000}];
+  m.chests=[{id:'c1',x:4,y:14,item:'sunbun',n:3},{id:'c2',x:21,y:14,item:'tonic',n:3},{id:'c3',x:22,y:8,gold:600}];
   m.spots=[{x:15,y:17,w:2,h:1,run:saveTalk},{x:16,y:1,w:2,h:2,run:wallPhoto},{x:8,y:4,w:1,h:1,run:photoTable}];paint(m,'block',16,2,2,1);
   scrap(m,'ph1',5,8);scrap(m,'ph2',20,9);scrap(m,'ph3',10,14);
   if(F.photo&&!F.cam)m.boss={id:'cam',x:13,y:4,zone:[7,5,12,2],run:camScene};else if(F.cam==='friend')m.npcs=[{sheet:'cam',x:13,y:3,big:true,run:camChat}];
@@ -62,8 +62,8 @@ async function boatTalk(back){const F=G.S.flags;if(back===1){const c=await choos
  if(!F.ch3)return say('사공','안개가 걷히면 오게나.');
  if(!F.boated){await say('사공','늘맑음 마을? 허, 요즘 거기 가는 손님은 드문데.');await say('사공','나루지기가 있을 땐 안개 낀 날에도 배가 떴지.\n그 사람, 별등 하나만 보고도 길을 찾았어.');await say('루미','우와, 멋있다! 그 사람 지금은 어디 있어요?');await wait(30);await say('사공','......자네, 달무리 마을 애지?');await say('사공','아니다. 늙은이가 말이 많았구먼. 노는 자네들이 저어야 하네.\n난 허리가 안 좋거든.');}
  const c=await choose([{label:'아직'},{label:'배를 탄다',desc:F.boated?'한 번 건너 본 길이라 금방 간다.':'위아래로 노를 저어 바위를 피하자. 별빛을 주우면 골드가 된다.'},...(F.boated?[{label:'노 젓기 다시 하기',desc:'별빛을 얼마나 모을 수 있을까?'}]:[])],{x:180,y:180,w:310});if(c<1)return;
- await fadeTo(1);if(!F.boated||c===2){const r=await boatGame(!F.boated);const gd=r.got*(F.boated?6:30);G.S.gold+=gd;F.boatBest=Math.max(F.boatBest||0,r.got);await fadeTo(1);if(!F.boated){F.boated=1;enterMap('sunny',19,21,1);}else enterMap('sunny',19,21,1);await fadeTo(0);
-  await say('',`별빛 ${r.got}개를 주웠다! 골드 ${gd}.\n바위에 ${r.bump}번 부딪혔다.`+(r.bump?'':' 완벽한 항해!'));if(!F.sunArr){F.sunArr=1;await say('도리',r.bump>4?'우웩... 땅이다. 땅아 사랑해.':'하루, 사공 해도 되겠다!');await say('루미','봐! 진짜 맑다! 구름이 하나도 없어!');await say('하루','...손, 이제 놔도 돼.');await say('루미','앗.');}save();}
+ await fadeTo(1);if(!F.boated||c===2){const r=await boatGame(!F.boated);const gd=F.boated?Math.max(0,r.got-(F.boatBest||0))*20:r.got*20;G.S.gold+=gd;F.boatBest=Math.max(F.boatBest||0,r.got);await fadeTo(1);if(!F.boated){F.boated=1;enterMap('sunny',19,21,1);}else enterMap('sunny',19,21,1);await fadeTo(0);
+  await say('',`별빛 ${r.got}개를 주웠다! ${gd?`골드 ${gd}.`:'골드는 기록을 깨야 나온다.'}\n바위에 ${r.bump}번 부딪혔다.`+(r.bump?'':' 완벽한 항해!'));if(!F.sunArr){F.sunArr=1;await say('도리',r.bump>4?'우웩... 땅이다. 땅아 사랑해.':'하루, 사공 해도 되겠다!');await say('루미','봐! 진짜 맑다! 구름이 하나도 없어!');await say('하루','...손, 이제 놔도 돼.');await say('루미','앗.');}save();}
  else{sfx('whoosh',.7);enterMap('sunny',19,21,1);await fadeTo(0);}}
 // 노 젓기: 배는 오른쪽에 있고 바위와 별빛이 왼쪽에서 온다
 function boatGame(first){const CAP=first?[[40,'도리','왼쪽에서 바위 온다! 위아래로 저어!'],[330,'루미','저기 반짝이는 거, 별빛이다! 줍자!'],[640,'루미','...이 물 냄새. 나 여기 와 본 적 있나?'],[900,'도리','루미가 배 처음 탄다며?'],[1120,'루미','하하! 그치? 처음이지?'],[1340,'하루','보인다. 저기.']]:[];
