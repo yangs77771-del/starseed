@@ -10,7 +10,9 @@ const NAME={hero:'하루',lumi:'루미',dori:'도리'},HPK={hero:'hp',lumi:'lhp'
 // solo: 3장에서 루미 혼자 다니는 동안
 const solo=()=>!!G.S.flags.solo;
 const crew=()=>solo()?['lumi']:typeof M!=='undefined'&&M&&M.id==='school'?['hero']:['hero',...(G.S.flags.lumi?['lumi']:[]),...(G.S.flags.dori?['dori']:[])];
-const imgOf=k=>k==='hero'?JOBS[G.S.job].img:k;
+// 하루의 모습: 고른 적이 없으면(옛 저장) 직업을 따라간다
+const skinOf=S=>Object.hasOwn(JOBS,S.skin||'')?S.skin:S.job,heroImg=()=>JOBS[skinOf(G.S)].img;
+const imgOf=k=>k==='hero'?heroImg():k;
 // 장신구는 가진 것(gear) 중에서 칸(acc)에 찬 것만 효과가 있다. 방어는 제일 높은 것 하나만 친다
 const worn=k=>G.S.acc.includes(k);
 function gain(k){const S=G.S;S.gear[k]=1;if(S.acc.length<ACC_SLOTS&&!S.acc.includes(k))S.acc.push(k);}

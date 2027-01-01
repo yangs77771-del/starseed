@@ -184,13 +184,17 @@ async function shopTalk(ch=1){const S=G.S;await say('상인',ch>2?'야시장에�
  for(;;){const rows=[...Object.entries(ITEMS).filter(([k,v])=>(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,label:v.name,right:v.price+'G',desc:v.desc+`  (가진 수: ${S.items[k]||0})`,off:S.gold<v.price})),...Object.entries(GEAR).filter(([k,v])=>!v.secret&&(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,gear:1,label:v.name,right:S.gear[k]?'구입함':v.price+'G',desc:v.desc,off:S.gear[k]||S.gold<v.price}))];
   at=await choose(rows,{x:120,y:70,w:400,start:at,under:()=>{box(120,14,400,52);text('가진 돈',142,28);text(S.gold+' G',500,28,{align:'right',color:'#ffd866'});}});
   if(at<0)return;const r=rows[at];S.gold-=r.v.price;sfx('coin');if(r.gear){gain(r.k);healClamp();if(!worn(r.k))await say('상인','장신구 칸이 꽉 찼네요! 메뉴의 "장신구"에서 바꿔 끼우세요.');}else S.items[r.k]=(S.items[r.k]||0)+1;}}
+// 하루의 모습 고르기. 능력치는 직업을 따르고, 모습은 겉보기만 바뀐다
+async function skinPick(was=skinOf(G.S)){const S=G.S,L=[...new Set([S.job,was,'novice'])],at=Math.max(0,L.indexOf(was)),nm=k=>k==='novice'?'기본 모습':JOBS[k].name+' 모습';
+ const i=await choose(L.map(k=>({label:nm(k)+(k===was?' 그대로':'으로'),desc:'겉모습만 바뀐다. 능력치와 스킬은 그대로!'})),{x:300,y:170,w:330,start:at,under:i=>{box(90,110,190,200);actor(JOBS[L[i]].img,0,[0,1,2,3][(G.t/10|0)%4],121,142,8);}});
+ S.skin=i<0?was:L[i];if(S.skin!==was){sfx('power');G.flash=.6;}return S.skin!==was;}
 async function masterTalk(){const S=G.S;
  if(S.lv<3){await say('스승',`전직을 하고 싶다고? 허허, 레벨 3은 되어야지. 지금은 레벨 ${S.lv}이구나.`);return say('스승','숲에서 몬스터와 싸우거나 친구가 되어 보거라. 어느 쪽이든 경험은 쌓인단다.');}
  await say('스승',S.job==='novice'?'눈빛이 달라졌구나! 이제 네 길을 고를 때다.':'다른 길도 걸어 보고 싶은 게냐? 배운 스킬은 그대로 남으니 마음껏 골라라.');
  const ks=['warrior','mage','rogue'];const i=await choose(ks.map(k=>({label:JOBS[k].name,desc:JOBS[k].desc,off:S.job===k,right:S.job===k?'지금 직업':''})),{x:330,y:150,w:290,under:i=>{box(120,110,190,200);actor(JOBS[ks[i]].img,0,[0,1,2,3][(G.t/10|0)%4],151,142,8);}});
  if(i<0)return say('스승','천천히 생각해 보거라.');
- const first=S.job==='novice';sfx('power');G.flash=1.2;S.job=ks[i];healAll();await wait(40);
- if(first)S.pts+=2;const nm=JOBS[S.job].name;await say('',`하루는 ${nm}${nm==='전사'||nm==='마법사'?'가':'이'} 되었다!`+(first?'\n전직 선물로 스킬 점수 2점을 받았다!':''));await say('스승','메뉴(C)의 "스킬"에서 새 스킬을 배우거라. 다른 직업의 스킬과 섞어 써도 된단다!');save();}
+ const first=S.job==='novice',was=skinOf(S);S.skin=was;sfx('power');G.flash=1.2;S.job=ks[i];healAll();await wait(40);
+ if(first)S.pts+=2;const nm=JOBS[S.job].name;await say('',`하루는 ${nm}${nm==='전사'||nm==='마법사'?'가':'이'} 되었다!`+(first?'\n전직 선물로 스킬 점수 2점을 받았다!':''));await say('스승',`그런데 옷은 어찌하겠느냐?\n${was==='novice'?'기본 모습':'지금 모습'}을 그대로 둘까, ${nm} 옷으로 갈아입을까?`);await skinPick(was);await say('스승',(S.skin===was?'그래, 그 모습이 너답구나.':'호오, 아주 잘 어울리는구나!')+'\n옷은 메뉴에서 언제든 바꿀 수 있단다.');await say('스승','메뉴(C)의 "스킬"에서 새 스킬을 배우거라. 다른 직업의 스킬과 섞어 써도 된단다!');save();}
 // 게임 맨 처음의 전설. 최종 각성(개기월식)의 떡밥이다
 const LEGEND=['먼 옛날부터 전해 오는 이야기가 있다.','이 세상 어딘가에는\n아무도 이기지 못한 다섯이 숨어 있다.','그 다섯 모두와 싸우면서\n단 한 번도 상처 입지 않고,','단 한 명도 해치지 않은 자가 나타나면...','달이 스스로 눈을 감고\n그 손에 마지막 칼을 쥐여 주리라.','......물론, 그런 사람은 아직 한 명도 없었다.'];
 async function legendScene(){G.fade=1;await layer({t:0,p:0,update(){this.t++;if(hit.no&&this.t>20)return this.close();if(hit.ok&&this.t>24){sfx('move',.7);if(++this.p>=LEGEND.length)return this.close();this.t=0;if(this.p===4)sfx('spirit',.5);}},
