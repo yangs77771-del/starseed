@@ -61,6 +61,7 @@ const WEAPONS={
  star:{name:'별씨앗 검',tier:4,atk:36,mag:30,crit:.08,skill:'w_star',cost:900,mats:{seed:1,tuft:1,plume:1,ember:4},desc:'별의 노래가 들리는 전설의 검.'},
 };
 // 강화 성공 확률(%). +5부터 실패하면 절반 확률로 한 단계 떨어진다
+const GOLD=.6; // 전투와 상자에서 나오는 골드 전체 배율
 const ENH=[100,95,90,85,75,65,55,47,40,33,27,22,17,13,10],ENH_MUL=1.07;
 // 히든 보스 보상은 "두 챕터 뒤 상점 물건"보다 살짝 좋게 맞춘다 (상점 최고 무기 공격력 기준: 1장 27, 2장 42, 3장 60 → 1장 히든 62)
 WEAPONS.dummy={name:'천 년 목검',tier:4,atk:54,mag:50,crit:.12,skill:'w_dummy',desc:'천 년을 휘둘러 반들반들하다.'};
@@ -70,7 +71,7 @@ const ITEMS={
  stew:{name:'버섯 스튜',price:45,heal:120,desc:'체력 120 회복.'},
  candy:{name:'별사탕',price:30,tp:40,desc:'전투 중 TP 40 회복.'},
  feather:{name:'부활의 깃털',price:60,revive:.5,live:.3,desc:'쓰러졌으면 체력 절반으로 부활, 아니면 30% 회복.',need:'lumi'},
- talis:{name:'부활의 부적',ch:2,price:300,revive:1,live:.7,desc:'쓰러졌으면 체력 가득 부활, 아니면 70% 회복.'},
+ talis:{name:'부활의 부적',ch:2,price:800,max:3,revive:1,live:.7,desc:'쓰러졌으면 체력 가득 부활, 아니면 70% 회복. 전투마다 3번.'},
  ward:{name:'강화 보호권',price:50,ward:1,desc:'강화에 실패해도 단계가 안 떨어진다.'},
 };
 // 허수에게 진 횟수(재도전 횟수)에 따라 조용히 약해진다: [횟수, 공격 배율, 체력 배율, 그 횟수가 된 순간의 대사]

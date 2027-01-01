@@ -90,7 +90,7 @@ function choose(opts,o={}){opts=opts.map(q=>typeof q==='string'?{label:q}:q);con
    if(hit.ok){if(opts[i].off){sfx('cancel');}else{sfx('ok');this.close(i);}}else if(hit.no&&o.cancel!==false){sfx('cancel');this.close(-1);}},
   draw(){if(o.under)o.under(i);box(x,y,w,h);for(let k=0;k<rows&&k+off<opts.length;k++){const q=opts[k+off],yy=y+16+k*30,c=q.off?'#77748a':q.color||(k+off===i?'#ffd866':'#fff');if(k+off===i)text('▶',x+16,yy,{color:'#ffd866',small:1});text(q.label,x+42,yy,{color:c});if(q.right!=null)text(q.right,x+w-18,yy+2,{align:'right',color:c,small:1});}
    if(off>0)text('▲',x+w/2,y-2,{small:1,align:'center'});if(off+rows<opts.length)text('▼',x+w/2,y+h-16,{small:1,align:'center'});
-   const d=opts[i].desc;if(d){box(10,400,620,68);text(d,30,422);}}});}
+   const d=opts[i].desc;if(d){box(10,400,620,68);const L=wrap(d,578);if(L.length<2)text(d,30,422);else wrap(d,578,1).slice(0,2).forEach((q,n)=>text(q,30,411+n*25,{small:1}));}}});}
 // ── 반복 ──
 let sceneUpdate=()=>{},sceneDraw=()=>{};
 function tick(){G.t++;const top=G.layers[G.layers.length-1];

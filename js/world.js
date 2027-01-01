@@ -115,9 +115,9 @@ function worldUpdate(active){if(!M)return;if(M.title>0)M.title--;if(!active){P.m
   const n=M.npcs.find(c=>c.big?Math.abs(tx+.5-c.x)<=1&&ty===c.y:c.x===tx&&c.y===ty);if(n){if(!n.big)n.dir=[1,0,3,2][P.dir];script(async()=>n.run());return;}
   const c=(M.chests||[]).find(c=>c.x===tx&&c.y===ty);if(c){script(()=>openChest(c));return;}
   const s=M.spots.find(s=>tx>=s.x&&tx<s.x+s.w&&ty>=s.y&&ty<s.y+s.h);if(s)script(async()=>s.run());}}
-async function openChest(c){const S=G.S;if(S.flags[c.id])return say('','텅 비어 있다.');S.flags[c.id]=1;sfx('secret');if(c.gold){S.gold+=c.gold;await say('',`${c.gold}골드를 찾았다!`);}else{S.items[c.item]=(S.items[c.item]||0)+c.n;await say('',`${ITEMS[c.item].name} ${c.n}개를 찾았다!`);}}
+async function openChest(c){const S=G.S;if(S.flags[c.id])return say('','텅 비어 있다.');S.flags[c.id]=1;sfx('secret');if(c.gold){const n=Math.round(c.gold*GOLD/10)*10;S.gold+=n;await say('',`${n}골드를 찾았다!`);}else{S.items[c.item]=(S.items[c.item]||0)+c.n;await say('',`${ITEMS[c.item].name} ${c.n}개를 찾았다!`);}}
 // 같은 자리의 몬스터를 다시 이기면 골드가 줄어든다. 경험치와 전리품은 그대로다
-const PAY=[1,.5,.25];
+const PAY=[1,.4,.1];
 async function encounter(f){sfx('spirit');G.flash=.7;await wait(20);const fg=G.S.flags.fg||{},c=fg[f.key]||0;const r=await startBattle(f.ids,{pay:PAY[Math.min(c,PAY.length-1)]});if(r==='win'){if(c<PAY.length-1)G.S.flags.fg={...G.S.flags.fg,[f.key]:c+1};save();M.foes=M.foes.filter(q=>q!==f);M.grace=70;}}
 function worldDraw(){if(!M)return;const W=M.w*TS,H=M.h*TS,cx=Math.round(clamp(P.x+24-320,0,Math.max(0,W-640))),cy=Math.round(clamp(P.y+24-240,0,Math.max(0,H-480)));M.cx=cx;M.cy=cy;
  const fl=IMG.TilesetFloor,wa=IMG.TilesetWater,sh=M.pathShift||0;
@@ -181,7 +181,7 @@ async function stoneTouch(n){const F=G.S.flags;if(F.gate||F['stone'+n])return sa
  else{F.stone1=F.stone2=F.stone3=0;sfx('fail');G.shake=8;await say('','별빛이 흩어지며 기둥이 모두 꺼졌다!\n순서가 틀린 것 같다. 가운데 석판을 다시 읽어 보자.');sfx('spirit');await startBattle(['spirit','eye']);}}
 function paint0(x,y,w,h){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(!M.objs.some(o=>{const q=OBJ[o.n],b=q[5];return b&&i>=o.x+b[0]&&i<o.x+b[0]+b[2]&&j>=o.y+b[1]&&j<o.y+b[1]+b[3];}))M.block[j*M.w+i]=0;}
 async function shopTalk(ch=1){const S=G.S;await say('상인',ch>2?'야시장에서 배 타고 왔어요! 우산은 안 팔려서 반값... 아니, 제값!':ch>1?'야시장 특별 할인은... 역시 없습니다!':'어서 오세요! 모험가 할인은... 없습니다!');let at=0;
- for(;;){const rows=[...Object.entries(ITEMS).filter(([k,v])=>(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,label:v.name,right:v.price+'G',desc:v.desc+`  (가진 수: ${S.items[k]||0})`,off:S.gold<v.price})),...Object.entries(GEAR).filter(([k,v])=>!v.secret&&(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,gear:1,label:v.name,right:S.gear[k]?'구입함':v.price+'G',desc:v.desc,off:S.gear[k]||S.gold<v.price}))];
+ for(;;){const rows=[...Object.entries(ITEMS).filter(([k,v])=>(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,label:v.name,right:v.price+'G',desc:v.desc+`\n(가진 수: ${S.items[k]||0}${v.max?', '+v.max+'개까지 팔아요':''})`,off:S.gold<v.price||v.max&&(S.items[k]||0)>=v.max})),...Object.entries(GEAR).filter(([k,v])=>!v.secret&&(!v.need||S.flags[v.need])&&(v.ch||1)<=ch).map(([k,v])=>({k,v,gear:1,label:v.name,right:S.gear[k]?'구입함':v.price+'G',desc:v.desc,off:S.gear[k]||S.gold<v.price}))];
   at=await choose(rows,{x:120,y:70,w:400,start:at,under:()=>{box(120,14,400,52);text('가진 돈',142,28);text(S.gold+' G',500,28,{align:'right',color:'#ffd866'});}});
   if(at<0)return;const r=rows[at];S.gold-=r.v.price;sfx('coin');if(r.gear){gain(r.k);healClamp();if(!worn(r.k))await say('상인','장신구 칸이 꽉 찼네요! 메뉴의 "장신구"에서 바꿔 끼우세요.');}else S.items[r.k]=(S.items[r.k]||0)+1;}}
 // 하루의 모습 고르기. 능력치는 직업을 따르고, 모습은 겉보기만 바뀐다
