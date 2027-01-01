@@ -1,6 +1,6 @@
 'use strict';
 // ───── 미루 ───── 본편(js/miru.js)과 연습장(proto/miru.js)이 함께 쓰는 부분: 숫자와 말, 거울 상자, 살려 줄 때의 장면
-ENEMIES.miru={name:'미루',img:'miru',one:1,hp:11000,atk:128,def:22,exp:0,gold:0,boss:true,pats:['m_meteor','m_arrows','m_pillars','m_lull','m_shards','m_rain'],pats2:['m_arrows','m_lull','m_rain','m_pillars','m_shards','m_meteor'],look:'물에 비친 루미. 그날 밤을 혼자 다 기억한다.\n꺼진 등을 꼭 안고 있다.',
+ENEMIES.miru={name:'미루',img:'miru',one:1,hp:12000,atk:140,def:22,exp:0,gold:0,boss:true,scale:24,grow:[.07,.002,.045],pats:['m_meteor','m_arrows','m_pillars','m_lull','m_shards','m_rain'],pats2:['m_arrows','m_lull','m_rain','m_pillars','m_shards','m_meteor'],look:'물에 비친 루미. 그날 밤을 혼자 다 기억한다.\n꺼진 등을 꼭 안고 있다.',
  moods:[{say:['네가 잠들어서 그래.','왜 잤어? 왜 그날 잤어?'],right:'여섯 살이었다고 하기'},{say:['웃지 마. 웃으면 안 돼.','넌 좋겠다. 다 잊고 웃어서.'],right:'안아 주기'},{say:['등불이 꺼졌어.','켜도 켜도 또 꺼져.'],right:'같이 켜기'},{say:['...아빠는?','아빠 배, 아직 안 보여?'],right:'일지 읽어 주기'}],
  acts:[act('여섯 살이었다고 하기',7,'"우리 그때 여섯 살이었어. 졸린 게 당연해."\n미루의 손이 조금 느슨해진다.'),act('안아 주기',7,'루미는 웃지 않고 미루를 꼭 안았다.\n차갑던 어깨가 조금 따뜻해진다.'),act('같이 켜기',7,'둘이서 젖은 심지에 불을 붙였다.\n아주 잠깐, 불꽃이 살아났다.'),act('일지 읽어 주기',7,'"루미가 잘못한 게 아니다. 별이 지친 거다."\n미루가 그 줄을 몇 번이고 다시 본다.')]};
 SPEAK['미루']=()=>'miru';PITCH['미루']=1.05;NAME.miru='미루';
