@@ -46,7 +46,7 @@ function skEffect(k){const s=SKILLS[k],m=skMul(k),p=v=>Math.round(v*100)+'%',o=[
  if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(STORM[moonLv()])} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
  if(s.type==='heal')o.push(`최대 체력의 ${p(s.pow*m)} 회복`);if(s.type==='mercy')o.push(`마음 +${s.pow}%, 보스 +9%`);
  if(s.type==='paper')o.push(`별 하나에 ${p(PAPER*DMG)}, 최대 12개`);if(s.type==='hide')o.push('막은 피해의 6배 + 공격력의 '+p(1.2*DMG));
- o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
+ if(s.top)o.push('되갚기 최대 +'+p(s.top));o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
 const skName=k=>k==='thousand'&&moonLv()>1?SKILLS[k].lastName:awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
 const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...(G.S.flags.sk4h?['paperstar']:[]),...G.S.slots];
 const skillTp=(k)=>{const s=SKILLS[k];return s.job===G.S.job&&s.job!=='novice'?Math.round(s.tp*.85):s.tp;};
@@ -132,11 +132,11 @@ async function doAction(a){const m=a.m;
  if(a.c===1){const s=SKILLS[a.k];let mul=skMul(a.k)*(a.half||1);if(!foes().length)return;
   m.pose='cast';B.info=`${m.name}의 ${skName(a.k)}!`;if(m.k==='hero'&&s.job!=='weapon'){const u=G.S.uses;u[a.k]=(u[a.k]||0)+1;if(u[a.k]===AWAKEN_USES&&a.k!=='thousand')B.awk=a.k;}sfx(s.type==='phys'?'power':'magic');await wait(26);
   let jp=1,plus=0;if(s.jackpot){jp=pick([.5,1,1,1.5,1.5,3]);await layer({t:0,update(){if(++this.t%5===0&&this.t<34)sfx('move',1.4);if(this.t===36)sfx(jp>2?'secret':jp<1?'fail':'power');if(this.t>58)this.close();},draw(){const v=this.t<36?[.5,1,1.5,3][(this.t/4|0)%4]:jp;text('x'+v,320,120,{align:'center',size:48,color:v>2?'#ffe27a':v<1?'#8f8bb0':'#fff'});}});}
-  if(s.revenge){plus=Math.round((B.took[m.k]||0)*s.revenge);if(plus)popup('되갚기 +'+plus,{x:m.x+60,y:m.y+30,e:{}},'#ffb347');}
+  if(s.revenge){const top=m.st.atk*s.top,raw=(B.took[m.k]||0)*s.revenge;plus=Math.round(Math.min(top,raw));if(plus)popup('되갚기 +'+plus+(raw>=top?' 최대!':''),{x:m.x+60,y:m.y+30,e:{}},'#ffb347');}
   const lit=m.k==='lumi'&&s.type==='mag'&&!B.solo,again=lit&&B.echo;if(lit){B.echo=0;if(B.lampT>0)mul*=LUMI3.lampMag;}
   if(s.type==='phys'||s.type==='mag'){const ts=s.target==='all'?foes():[retarget(a.t)];m.pose='attack';if(s.show)await SHOWS[s.show](m,ts);const kn=new Map(ts.map(t=>[t,learned(m,t,a.k)]));const storm=a.k==='thousand'&&awake(a.k);if(a.k==='thousand')await(moonLv()>1?eclShow:moonOpen)(m,ts[0]);
    if(storm){const t=ts[0];if(B.moon)await moonStorm(t);let v=0,cr=0;for(let h=0;h<s.hits;h++){const crit=Math.random()<m.st.crit;cr+=crit;v+=Math.max(1,(m.st.atk*STORM[moonLv()]/s.hits*mul/skMul(a.k))*kn.get(t)*(crit?1.5:1)*rand(.95,1.05)-t.e.def);}await damage(t,Math.round(v),cr?'#ffd866':'#fff');await wait(26);} // 여섯 번 몫을 한꺼번에
-   else for(let h=0;h<(s.hits||1);h++){m.sw=14;for(const t of ts){if(t.gone)continue;const crit=s.type==='phys'&&Math.random()<m.st.crit;B.moon?await moonCut(t,h):fx(s.fx,t);await damage(t,Math.max(1,Math.round((m.st[s.type==='mag'?'mag':'atk']*s.pow*DMG*mul*jp*kn.get(t)+plus)*(crit?1.5:1)*rand(.95,1.05)-(s.pierce?0:t.e.def))),crit?'#ffd866':'#fff');if(s.poison&&!t.gone){t.poison=s.poison;}}await wait(s.hits?B.moon?9:14:4);}if(B.moon)await moonEnd(m);if(s.slow)B.buff.slow=true;}
+   else for(let h=0;h<(s.hits||1);h++){m.sw=14;for(const t of ts){if(t.gone)continue;const crit=s.type==='phys'&&Math.random()<m.st.crit;B.moon?await moonCut(t,h):fx(s.fx,t);await damage(t,Math.max(1,Math.round((m.st[s.type==='mag'?'mag':'atk']*s.pow*DMG*mul*jp*kn.get(t)*(crit?1.5:1)+plus)*rand(.95,1.05)-(s.pierce?0:t.e.def))),crit?'#ffd866':'#fff');if(s.poison&&!t.gone){t.poison=s.poison;}}await wait(s.hits?B.moon?9:14:4);}if(B.moon)await moonEnd(m);if(s.slow)B.buff.slow=true;}
   // 허수는 회복을 한 사람과 받은 사람을 따로 외운다: 둘 중 하나라도 두 턴 안에 또 나오면 절반
   if(s.type==='heal'){const ts=s.target==='party'?B.party:[a.t],sf=foes().find(f=>f.e.learn),K=B.healMem=B.healMem||{by:{},to:{}},near=v=>v!=null&&B.turn-v<=2,by=near(K.by[m.k]);let weak=0;
    for(const t of ts){const w=sf&&(by||near(K.to[t.k]));if(w)weak=1;heal(t,Math.round(t.st.hp*s.pow*mul*(w?.5:1)*(t.hp<=0&&s.down||1)));K.to[t.k]=B.turn;}K.by[m.k]=B.turn;

@@ -5,7 +5,7 @@ Object.assign(SKILLS,{
  // 도리의 스킬 (탱커)
  taunt:{name:'여기 봐라!',job:'dori',lv:1,tp:14,type:'buff',buff:'taunt',target:'party',desc:'이번 턴의 공격을 도리가 전부 대신 맞는다. (피해 -25%)'},
  lid:{name:'솥뚜껑 막기',job:'dori',lv:1,tp:24,type:'buff',buff:'lid',target:'party',desc:'이번 턴 모두가 받는 피해 -45%.'},
- revenge:{name:'되돌려주기',job:'dori',lv:1,tp:22,type:'phys',pow:1.1,revenge:3,target:'enemy',fx:'boom',desc:'지난 턴에 도리가 맞은 피해의 3배를 더해 때린다.'},
+ revenge:{name:'되돌려주기',job:'dori',lv:1,tp:22,type:'phys',pow:1.1,revenge:2,top:10,target:'enemy',fx:'boom',desc:'지난 턴에 도리가 맞은 피해의 2배를 더해 때린다.'},
  steal:{name:'슬쩍',job:'dori',lv:1,tp:12,type:'steal',target:'enemy',desc:'전리품을 훔친다. 가끔 "자신감"을 훔쳐 공격력을 낮춘다.'},
  behind:{name:'모두 내 뒤로!',job:'dori',lv:18,tp:42,type:'buff',buff:'behind',target:'party',desc:'도발과 솥뚜껑 막기를 한꺼번에 한다.'},
  // 2장 무기 스킬
