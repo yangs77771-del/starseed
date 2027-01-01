@@ -18,7 +18,7 @@ Object.assign(SKILLS,{
  w_twin:{name:'천둥니 연격',job:'weapon',tp:38,type:'phys',pow:.8,hits:5,target:'enemy',fx:'thunder',desc:'이빨처럼 다섯 번 물어뜯는다.'},
  w_moonaxe:{name:'달무리 찍기',job:'weapon',tp:46,type:'phys',pow:2.3,target:'all',fx:'spike',slow:true,desc:'적 전체를 찍고 다음 탄막을 느리게.'},
  w_lampstar:{name:'온 마을의 등불',job:'weapon',tp:52,type:'phys',pow:2.8,target:'all',fx:'spark',desc:'모든 등불이 한꺼번에 쏟아진다.'},
- w_zero:{name:'잭팟',job:'weapon',tp:44,type:'phys',pow:2.2,jackpot:1,target:'enemy',fx:'spark',desc:'룰렛으로 위력이 정해진다. (0.5배 ~ 3배)'},
+ w_zero:{name:'잭팟',job:'weapon',tp:44,type:'phys',pow:2.2,jackpot:1,target:'enemy',fx:'spark',desc:'룰렛으로 위력이 정해진다. (0.5배 ~ 2배)'},
 });
 Object.assign(MATS,{shell:'물빛 접시 조각',dust:'나비 가루',mask:'금 간 가면',coin:'구멍 난 동전',inkd:'먹물 방울',quill:'부엉이 깃',bill:'외상 장부 조각',weight:'황금 추',pearl:'먹물 진주',goldfur:'황금 털',lampseed:'그믐 불씨'});
 Object.assign(WEAPONS,{

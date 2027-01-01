@@ -131,7 +131,7 @@ const retarget=t=>t&&!t.gone?t:foes()[0];
 async function doAction(a){const m=a.m;
  if(a.c===1){const s=SKILLS[a.k];let mul=skMul(a.k)*(a.half||1);if(!foes().length)return;
   m.pose='cast';B.info=`${m.name}의 ${skName(a.k)}!`;if(m.k==='hero'&&s.job!=='weapon'){const u=G.S.uses;u[a.k]=(u[a.k]||0)+1;if(u[a.k]===AWAKEN_USES&&a.k!=='thousand')B.awk=a.k;}sfx(s.type==='phys'?'power':'magic');await wait(26);
-  let jp=1,plus=0;if(s.jackpot){jp=pick([.5,1,1,1.5,1.5,3]);await layer({t:0,update(){if(++this.t%5===0&&this.t<34)sfx('move',1.4);if(this.t===36)sfx(jp>2?'secret':jp<1?'fail':'power');if(this.t>58)this.close();},draw(){const v=this.t<36?[.5,1,1.5,3][(this.t/4|0)%4]:jp;text('x'+v,320,120,{align:'center',size:48,color:v>2?'#ffe27a':v<1?'#8f8bb0':'#fff'});}});}
+  let jp=1,plus=0;if(s.jackpot){jp=pick([.5,1,1,1.5,1.5,2]);await layer({t:0,update(){if(++this.t%5===0&&this.t<34)sfx('move',1.4);if(this.t===36)sfx(jp>=2?'secret':jp<1?'fail':'power');if(this.t>58)this.close();},draw(){const v=this.t<36?[.5,1,1.5,2][(this.t/4|0)%4]:jp;text('x'+v,320,120,{align:'center',size:48,color:v>=2?'#ffe27a':v<1?'#8f8bb0':'#fff'});}});}
   if(s.revenge){const top=m.st.atk*s.top,raw=(B.took[m.k]||0)*s.revenge;plus=Math.round(Math.min(top,raw));if(plus)popup('되갚기 +'+plus+(raw>=top?' 최대!':''),{x:m.x+60,y:m.y+30,e:{}},'#ffb347');}
   const lit=m.k==='lumi'&&s.type==='mag'&&!B.solo,again=lit&&B.echo;if(lit){B.echo=0;if(B.lampT>0)mul*=LUMI3.lampMag;}
   if(s.type==='phys'||s.type==='mag'){const ts=s.target==='all'?foes():[retarget(a.t)];m.pose='attack';if(s.show)await SHOWS[s.show](m,ts);const kn=new Map(ts.map(t=>[t,learned(m,t,a.k)]));const storm=a.k==='thousand'&&awake(a.k);if(a.k==='thousand')await(moonLv()>1?eclShow:moonOpen)(m,ts[0]);
