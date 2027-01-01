@@ -10,22 +10,22 @@ const JOBS={
 const SKILLS={
  bash:{name:'힘껏 치기',job:'novice',lv:1,pts:1,tp:20,type:'phys',pow:1.8,target:'enemy',fx:'cutx',desc:'있는 힘껏 때린다.'},
  aid:{name:'응급처치',job:'novice',lv:1,pts:1,tp:24,type:'heal',pow:.35,target:'ally',desc:'한 명의 체력을 회복한다.'},
- quake:{name:'대지 가르기',job:'warrior',lv:3,pts:2,tp:36,type:'phys',pow:1.4,target:'all',fx:'spike',desc:'적 전체를 공격한다.'},
+ quake:{name:'대지 가르기',job:'warrior',lv:3,pts:2,tp:36,type:'phys',pow:1.6,target:'all',fx:'spike',desc:'적 전체를 공격한다.'},
  wall:{name:'철벽',job:'warrior',lv:3,pts:1,tp:24,type:'buff',buff:'wall',target:'party',desc:'이번 턴 모두가 받는 피해 -60%.'},
- rage:{name:'분노의 일격',job:'warrior',lv:5,pts:3,tp:52,type:'phys',pow:3.4,target:'enemy',fx:'cutx',desc:'온 힘을 실은 필살 일격.'},
- dragon:{name:'회오리 참격',job:'warrior',lv:9,pts:3,tp:60,type:'phys',pow:2.6,target:'all',fx:'circle',desc:'적 전체를 크게 휩쓴다.'},
+ rage:{name:'분노의 일격',job:'warrior',lv:5,pts:3,tp:52,type:'phys',pow:3.8,target:'enemy',fx:'cutx',desc:'온 힘을 실은 필살 일격.'},
+ dragon:{name:'회오리 참격',job:'warrior',lv:9,pts:3,tp:60,type:'phys',pow:3,target:'all',fx:'circle',desc:'적 전체를 크게 휩쓴다.'},
  fire:{name:'화염구',job:'mage',lv:3,pts:1,tp:28,type:'mag',pow:2.1,target:'enemy',fx:'boom',desc:'불덩이를 던진다.'},
  ice:{name:'얼음 안개',job:'mage',lv:3,pts:2,tp:32,type:'mag',pow:1.5,target:'enemy',fx:'ice',slow:true,desc:'공격하고, 다음 탄막을 느리게.'},
- storm:{name:'번개 폭풍',job:'mage',lv:5,pts:3,tp:54,type:'mag',pow:2.0,target:'all',fx:'thunder',desc:'적 전체에 번개를 내린다.'},
+ storm:{name:'번개 폭풍',job:'mage',lv:5,pts:3,tp:54,type:'mag',pow:2.3,target:'all',fx:'thunder',desc:'적 전체에 번개를 내린다.'},
  meteor:{name:'별똥별',job:'mage',lv:9,pts:3,tp:70,type:'mag',pow:4.2,target:'enemy',fx:'boom',desc:'하늘에서 별을 떨어뜨린다.'},
- flurry:{name:'연속 베기',job:'rogue',lv:3,pts:1,tp:28,type:'phys',pow:.75,hits:3,target:'enemy',fx:'cut',desc:'빠르게 세 번 벤다.'},
+ flurry:{name:'연속 베기',job:'rogue',lv:3,pts:1,tp:28,type:'phys',pow:.68,hits:3,target:'enemy',fx:'cut',desc:'빠르게 세 번 벤다.'},
  poison:{name:'독 바르기',job:'rogue',lv:3,pts:2,tp:26,type:'phys',pow:.8,target:'enemy',fx:'cut',poison:3,desc:'3턴 동안 독 피해를 준다.'},
  shadow:{name:'그림자 걸음',job:'rogue',lv:5,pts:2,tp:22,type:'buff',buff:'shadow',target:'party',desc:'다음 탄막에서 몸이 작아진다.'},
- thousand:{name:'달빛 난무',awkName:'달빛 난사',lastName:'개기월식',job:'rogue',lv:9,pts:3,tp:62,type:'phys',pow:.72,hits:6,target:'enemy',fx:'curve',desc:'달빛 속에서 여섯 번 벤다.'},
+ thousand:{name:'달빛 난무',awkName:'달빛 난사',lastName:'개기월식',job:'rogue',lv:9,pts:3,tp:62,type:'phys',pow:.68,hits:6,target:'enemy',fx:'curve',desc:'달빛 속에서 여섯 번 벤다.'},
  // 몬스터가 떨어뜨리는 스킬북
- fang:{name:'독니 찌르기',job:'book',from:'스르륵이',lv:1,pts:1,tp:24,type:'phys',pow:1.5,target:'enemy',fx:'claw',poison:2,desc:'찌르고 2턴 동안 중독시킨다.'},
- wisp:{name:'도깨비불',job:'book',from:'화르르',lv:1,pts:1,tp:30,type:'mag',pow:1.0,hits:2,target:'all',fx:'flam',desc:'적 전체를 두 번 태운다.'},
- stare:{name:'얼음 눈빛',job:'book',from:'깜빡이',lv:1,pts:1,tp:26,type:'mag',pow:1.7,target:'enemy',fx:'ice',slow:true,desc:'얼려서 다음 탄막을 느리게.'},
+ fang:{name:'독니 찌르기',job:'book',from:'스르륵이',lv:1,pts:1,tp:24,type:'phys',pow:1.8,target:'enemy',fx:'claw',poison:2,desc:'찌르고 2턴 동안 중독시킨다.'},
+ wisp:{name:'도깨비불',job:'book',from:'화르르',lv:1,pts:1,tp:30,type:'mag',pow:1.2,hits:2,target:'all',fx:'flam',desc:'적 전체를 두 번 태운다.'},
+ stare:{name:'얼음 눈빛',job:'book',from:'깜빡이',lv:1,pts:1,tp:26,type:'mag',pow:2,target:'enemy',fx:'ice',slow:true,desc:'얼려서 다음 탄막을 느리게.'},
  // 무기 스킬 (무기를 들면 바로 쓸 수 있다)
  w_sword:{name:'베어 가르기',job:'weapon',tp:16,type:'phys',pow:1.5,target:'enemy',fx:'curve',desc:'기본에 충실한 한 번 베기.'},
  w_club:{name:'말랑 강타',job:'weapon',tp:22,type:'phys',pow:1.6,target:'enemy',fx:'boom',slow:true,desc:'충격으로 다음 탄막을 느리게.'},
@@ -75,7 +75,10 @@ const ITEMS={
  ward:{name:'강화 보호권',price:50,ward:1,desc:'강화에 실패해도 단계가 안 떨어진다.'},
 };
 // 허수에게 진 횟수(재도전 횟수)에 따라 조용히 약해진다: [횟수, 공격 배율, 체력 배율, 그 횟수가 된 순간의 대사]
-const EASE=[[20,.3,.3,'그래, 내가 졌다. 내가 졌어.'],[10,.5,.6,'너도 참 가지가지한다. 얼마나 재도전하는 거냐?'],[5,.7,.8,'야, 5번은 좀 심하지 않냐?'],[4,.85,.9,'또 왔냐?'],[3,.9,.9,'또 왔냐?'],[2,.95,.95,'또 왔냐?'],[1,.97,.97,'어디서 본 거 같은데...']];
+// 숨은 보스는 5~20번 안에 깨지게: 처음에는 거의 그대로, 질수록 조금씩 [진 횟수, 공격, 체력]
+const HIDE=[[20,.35,.35],[16,.5,.55],[13,.62,.68],[10,.73,.78],[7,.84,.88],[5,.91,.93],[3,.96,.97]];
+const withSay=L=>[...new Set([...HIDE,...L].map(q=>q[0]))].sort((a,b)=>b-a).map(n=>{const e=HIDE.find(q=>n>=q[0])||[0,1,1],s=L.find(q=>q[0]===n);return[n,e[1],e[2],s?s[1]:''];});
+const EASE=withSay([[20,'그래, 내가 졌다. 내가 졌어.'],[10,'너도 참 가지가지한다. 얼마나 재도전하는 거냐?'],[5,'야, 5번은 좀 심하지 않냐?'],[4,'또 왔냐?'],[3,'또 왔냐?'],[2,'또 왔냐?'],[1,'어디서 본 거 같은데...']]);
 // 저장에 myEase 표시가 있을 때만: 6~9번은 공격 -40%, 체력 -30% (만든 사람 전용, 기본 게임에는 없다)
 const easeOf=S=>{const n=S.flags.scareTry||0;return S.flags.myEase&&n>=6&&n<=9?[6,.6,.7,'']:EASE.find(q=>n>=q[0])||[0,1,1,''];};
 const ACC_SLOTS=2; // 장신구 착용 칸
@@ -110,13 +113,13 @@ const ENEMIES={
  skull:{name:'뿔딱이',img:'skull',hp:240,atk:29,def:8,exp:42,gold:42,drop:'horn',pats:['skulls','spin'],look:'무서운 척하는 유적 경비원. 퇴근하고 싶어 한다.',say:['출입 금지!','퇴근은 언제...','딱딱딱!'],
   acts:[act('수고 인사',55,'"늦게까지 고생 많으세요."\n뿔딱이의 눈가가 촉촉하다.'),act('교대해 주기',45,'하루가 잠깐 대신 서 있었다.\n뿔딱이가 기지개를 켰다.'),act('야근 얘기',-40,'"오늘도 야근이죠?"\n뿔딱이의 뿔에서 불이 난다!')]},
  // ── 보스 ──
- frog:{name:'문지기 꿀꺽이',img:'frog',sheet:[40,40,5,4.6],hp:430,atk:17,def:3,exp:60,gold:90,boss:true,drop:'lily',pats:['tongue','fr_croak','fr_leap'],look:'숲 끝의 문지기. 기분이 자주 바뀐다.\n지금 무슨 말을 하는지 잘 들어 보자.',
+ frog:{name:'문지기 꿀꺽이',img:'frog',sheet:[40,40,5,4.6],hp:430,atk:17,def:3,exp:60,gold:90,boss:true,help:1,drop:'lily',pats:['tongue','fr_croak','fr_leap'],look:'숲 끝의 문지기. 기분이 자주 바뀐다.\n지금 무슨 말을 하는지 잘 들어 보자.',
   moods:[{say:['개굴~ 내 노래 어때?','라라라 개굴~'],right:'노래 칭찬'},{say:['배가 꼬르륵거린다굴.','뭐 맛있는 거 없굴?'],right:'간식 건네기'},{say:['하아암. 심심하다굴.','아무도 안 놀아 준다굴.'],right:'수수께끼 내기'}],
   acts:[act('노래 칭찬',15,'"목소리가 정말 좋다!"\n꿀꺽이의 볼이 빨개졌다.'),act('간식 건네기',15,'하루는 주머니 속 과자를 건넸다.\n꿀꺽이가 꿀꺽 삼켰다.'),act('수수께끼 내기',15,'"개구리가 제일 싫어하는 신발은?"\n"...?" "장화!" 꿀꺽이가 뒤집어졌다.')]},
- lumi:{name:'수상한 소녀',img:'lumi',hp:620,atk:20,def:4,exp:80,gold:0,boss:true,pats:['stars','moonbeam','starburst','spiral'],look:'별빛 마법을 쓰는 여자아이.\n하루를 별씨앗 도둑으로 착각하고 있다!',
+ lumi:{name:'수상한 소녀',img:'lumi',hp:620,atk:20,def:4,exp:80,gold:0,boss:true,help:1,pats:['stars','moonbeam','starburst','spiral'],look:'별빛 마법을 쓰는 여자아이.\n하루를 별씨앗 도둑으로 착각하고 있다!',
   moods:[{say:['거짓말! 안 속아!','도둑이 다 그렇게 말해!'],right:'증거 보여주기'},{say:['가, 가까이 오지 마!','무기 들고 있잖아...!'],right:'무기 내려놓기'},{say:['우리 마을 별등도 꺼졌어...','돌려줘... 제발.'],right:'마을 얘기 하기'}],
   acts:[act('증거 보여주기',16,'하루는 텅 빈 주머니를 뒤집어 보였다.\n소녀가 멈칫한다.'),act('무기 내려놓기',16,'하루는 무기를 바닥에 내려놓았다.\n소녀의 손이 떨린다.'),act('마을 얘기 하기',16,'"우리 마을 별등도 꺼졌어."\n소녀의 눈이 커졌다.')]},
- tengu:{name:'바람지기 붉은날개',img:'tengu',sheet:[82,82,6,3.4],hp:1500,atk:31,def:9,exp:200,gold:260,boss:true,drop:'plume',pats:['tg_gust','wind','tg_tornado','orbit'],look:'별지기 유적을 천 년 동안 지켜 온 텐구.\n자존심이 세지만 외로움도 탄다.',
+ tengu:{name:'바람지기 붉은날개',img:'tengu',sheet:[82,82,6,3.4],hp:1500,atk:31,def:9,exp:200,gold:260,boss:true,help:1,drop:'plume',pats:['tg_gust','wind','tg_tornado','orbit'],look:'별지기 유적을 천 년 동안 지켜 온 텐구.\n자존심이 세지만 외로움도 탄다.',
   moods:[{say:['감히 고개를 들다니!','나를 누구로 아느냐!'],right:'정중히 인사'},{say:['바람이 좋구나! 하하!','더 높이! 더 빠르게!'],right:'바람 타기'},{say:['천 년... 무엇을 위해...','별은 왜 떠났을까.'],right:'사명 묻기'}],
   acts:[act('정중히 인사',13,'두 사람은 허리 숙여 인사했다.\n붉은날개가 헛기침을 한다.'),act('바람 타기',13,'바람에 몸을 맡기고 빙글 돌았다!\n붉은날개가 웃음을 참는다.'),act('사명 묻기',13,'"무엇을 지키고 있나요?"\n붉은날개가 먼 하늘을 본다.')]},
  boss:{name:'달빛 대장 쿵쿵이',img:'boss',sheet:[60,60,6,3.6],hp:2900,atk:54,def:10,exp:300,gold:300,boss:true,scale:12,help:1,drop:'tuft',pats:['leaves','claws','bm_moon','bm_jump'],pats2:['quakes','bm_jump','bellystar','claws','bm_moon'],look:'숲의 대장. 별씨앗을 삼킨 뒤로 한숨도 못 잤다.\n체력이 절반 아래로 떨어지면 화를 낸다!',
@@ -126,7 +129,7 @@ const ENEMIES={
  scare:{name:'허수',img:'scare',sheet:[56,60,4,4],hp:3700,atk:96,def:12,exp:600,gold:500,boss:true,scale:13,grow:[.035,.014,.055],learn:1,eats:1,pats:['drill','straws','echo','buttons','crows'],pats2:['myturn','echo','straws','drill','buttons','crows'],look:'천 년 동안 혼자 연습한 허수아비.\n같은 스킬을 연달아 쓰면 외우고, 음식은 뺏어 먹는다!',
   moods:[{say:['내 턴이다! 드디어 내 턴이야!','천 년을 기다린 내 차례라고!'],right:'차례 양보하기'},{say:['맞기만 해서 속이 다 비었어.','지푸라기가... 자꾸 빠져...'],right:'지푸라기 채우기'},{say:['"내일 또 올게." 그랬는데.','내일이 36만 번이나 지났어.'],right:'오늘 왔다고 하기'},{say:['...구십구만 팔천이백 하나...','하나! 둘! 자세가 틀렸어!'],right:'같이 세어 주기'}],
   acts:[act('차례 양보하기',9,'"먼저 하세요." 하루가 한 걸음 물러섰다.\n허수가 어쩔 줄 몰라 한다.'),act('지푸라기 채우기',9,'하루는 빠진 지푸라기를 꾹꾹 채웠다.\n허수가 간지러워한다.'),act('오늘 왔다고 하기',9,'"늦어서 미안. 오늘 왔어."\n단추 눈이 조금 흔들린다.'),act('같이 세어 주기',9,'"하나, 둘, 셋!" 구령이 처음으로 겹쳤다.\n허수의 자세가 더 멋있어졌다.')]},
- shade:{name:'별그림자',img:'shade',sheet:[50,50,5,4.2],filter:'hue-rotate(60deg) saturate(1.6) brightness(.85)',hp:2100,atk:33,def:8,exp:300,gold:0,boss:true,drop:'seed',pats:['sh_river','sh_hands','pull','sh_drift'],look:'별씨앗이 쌓아 온 외로움이 모습을 얻었다.\n도와달라고 말하는 법을 모른다.',
+ shade:{name:'별그림자',img:'shade',sheet:[50,50,5,4.2],filter:'hue-rotate(60deg) saturate(1.6) brightness(.85)',hp:2100,atk:33,def:8,exp:300,gold:0,boss:true,help:1,drop:'seed',pats:['sh_river','sh_hands','pull','sh_drift'],look:'별씨앗이 쌓아 온 외로움이 모습을 얻었다.\n도와달라고 말하는 법을 모른다.',
   moods:[{say:['아무도... 날 보지 않아.','혼자야. 늘 혼자야.'],right:'손 내밀기'},{say:['어두워... 너무 어두워...','빛은 어디로 갔지?'],right:'빛 비추기'},{say:['나는... 누구였지?','이름이... 기억나지 않아.'],right:'이름 불러주기'}],
   acts:[act('손 내밀기',12,'하루는 말없이 손을 내밀었다.\n그림자가 머뭇거린다.'),act('빛 비추기',12,'루미의 별빛이 그림자를 감쌌다.\n어둠이 조금 옅어진다.'),act('이름 불러주기',12,'"별씨앗! 넌 우리 마을의 별이야!"\n그림자 속에서 무언가 반짝인다.')]},
 };

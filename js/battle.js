@@ -36,8 +36,10 @@ const skDesc=k=>k==='thousand'&&awake(k)?(moonLv()>1?'이겨 온 다섯의 힘�
 function moonTurn(d){const n=moonMax()+1;G.S.moonUse=(moonLv()+d+n)%n;sfx('move',1+moonLv()*.2);}
 const pickForm=()=>layer({tapAt(a,b){if(b<370)return;if(a<200)hit.left=true;else if(a>440)hit.right=true;else hit.ok=true;},update(){if(hit.left)moonTurn(-1);else if(hit.right)moonTurn(1);else if(hit.ok){sfx('ok');this.close(1);}else if(hit.no){sfx('cancel');this.close(-1);}},
  draw(){const u=Math.sin(G.t/8)*4,k='thousand',n=moonMax()+1;text('◀',150-u,388,{color:'#ffb347'});text('▶',474+u,388,{color:'#ffb347'});text(skName(k),320,384,{align:'center',color:['#fff','#ff9fd0','#ffd866'][moonLv()]});for(let i=0;i<n;i++){g.fillStyle=i===moonLv()?'#ffd866':'#4b4570';g.fillRect(320-n*9+i*18+4,416,10,5);}text(skDesc(k),34,434,{small:1,color:'#b9b5d8'});text(skEffect(k),34,456,{small:1,color:'#ffd866'});}});
+// 독 한 번: 레벨과 하루의 공격력이나 마력으로 자란다
+const poisonHit=()=>{const h=B&&B.party.find(m=>m.k==='hero'),s=h?h.st:stats('hero');return Math.round(6+G.S.lv*2.5+.4*Math.max(s.atk,s.mag));};
 const ALLY={lumi:1,dori:1,star4:1}; // 동료 스킬은 강화와 각성이 없다
-const rankMul=k=>SKILLS[k].job==='weapon'?1:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
+const rankMul=k=>SKILLS[k].job==='weapon'?1+.04*curWep().enh:(1+.25*((G.S.ranks[k]||1)-1))*(awake(k)?AWK_UP:1);
 const awake=k=>k==='thousand'?moonLv()>0:(G.S.uses[k]||0)>=AWAKEN_USES&&!ALLY[SKILLS[k].job];
 // 실제 피해 계산에 쓰는 배율 (강화 단계, 각성, 내 직업 스킬 +15%)
 const DMG=1.6,skMul=k=>ALLY[SKILLS[k].job]?1:rankMul(k)*(SKILLS[k].job===G.S.job&&SKILLS[k].job!=='novice'?1.15:1);
@@ -46,7 +48,7 @@ function skEffect(k){const s=SKILLS[k],m=skMul(k),p=v=>Math.round(v*100)+'%',o=[
  if(k==='thousand'&&awake(k))o.push(`공격력의 ${p(STORM[moonLv()])} 한 번에`);else if(s.type==='phys'||s.type==='mag')o.push(`${s.type==='mag'?'마력':'공격력'}의 ${p(s.pow*DMG*m)}${s.hits?' x '+s.hits+'번':''}`);
  if(s.type==='heal')o.push(`최대 체력의 ${p(s.pow*m)} 회복`);if(s.type==='mercy')o.push(`마음 +${s.pow}%, 보스 +9%`);
  if(s.type==='paper')o.push(`별 하나에 ${p(PAPER*DMG)}, 최대 12개`);if(s.type==='hide')o.push('막은 피해의 6배 + 공격력의 '+p(1.2*DMG));
- if(s.top)o.push('되갚기 최대 +'+p(s.top));o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
+ if(s.poison)o.push(`독 ${poisonHit()} x ${s.poison}턴`);if(s.top)o.push('되갚기 최대 +'+p(s.top));o.push(`TP ${skillTp(k)}% 소모`);return'('+o.join(', ')+')';}
 const skName=k=>k==='thousand'&&moonLv()>1?SKILLS[k].lastName:awake(k)?SKILLS[k].awkName||'각성 '+SKILLS[k].name:SKILLS[k].name;
 const heroSkills=()=>[...(WEAPONS[curWep().id].skill?[WEAPONS[curWep().id].skill]:[]),...(G.S.flags.sk4h?['paperstar']:[]),...G.S.slots];
 const skillTp=(k)=>{const s=SKILLS[k];return s.job===G.S.job&&s.job!=='novice'?Math.round(s.tp*.85):s.tp;};
@@ -56,7 +58,7 @@ const allySkills=j=>Object.keys(SKILLS).filter(k=>{const s=SKILLS[k],F=G.S.flags
 function restore(S,json){const n=JSON.parse(json),f=S.flags;for(const k in f)delete f[k];Object.assign(f,n.flags);n.flags=f;Object.assign(S,n);}
 const tryKey=id=>id==='scare'?'scareTry':ENEMIES[id].help||ENEMIES[id].roul?'try_'+id:null;
 // 여러 번 진 보스는 조용히 약해진다: [기준 횟수, 공격 배율, 체력 배율]
-const easeFor=id=>{if(id==='scare')return easeOf(G.S);const n=G.S.flags[tryKey(id)]||0;return(ENEMIES[id].roul?EASE2:HELP).find(q=>n>=q[0])||[0,1,1];};
+const easeFor=id=>{if(id==='scare')return easeOf(G.S);const n=G.S.flags[tryKey(id)]||0;return(ENEMIES[id].roul?EASE2:HIDDEN.includes(id)?HIDE:HELP).find(q=>n>=q[0])||[0,1,1];};
 const jong=w=>(w.charCodeAt(w.length-1)-44032)%28>0; // 받침이 있는가
 async function startBattle(ids,o={}){const S=G.S,back=BGM.name;
  for(;;){const before=JSON.stringify(S);const go=runBattle(ids);if(B&&o.pay)B.opt.pay=o.pay;const r=await go;
@@ -71,14 +73,16 @@ async function startBattle(ids,o={}){const S=G.S,back=BGM.name;
 const BASELV={slime:1,bat:2,mushroom:3,snake:4,lantern:5,lizard:6,spirit:8,eye:9,skull:10,frog:4,lumi:5,tengu:9,shade:13,kappa:14,flutter:14,maskcoon:15,mouse:15,octo:16,owl:18,debt:18,scale:15,dori:16,ink:18,mung:19,gmung:20,drop:20,fog:20,grin:21,haha:21,flashb:22,film:22,grinb:22,cam:23,minnow:22,axo:23,wetlamp:23,shellin:24,mharu:24,mdori:24,jjaeng:25,rainy:27,flurry:27,slush:27,icebug:28,mole:28,sowl:29,frostw:29,cog:30,coldfire:30,nightcap:31,degul:28,seori:29,tick:31,blinky:32,itl:33};
 function levelUp(id,e){const b=BASELV[id],l=G.S.lv;if(!b||l<=b)return e;const A=n=>14+2.2*(n-1),H=n=>50+10*(n-1),D=n=>1+.45*(n-1),r=A(l)/A(b);return{...e,hp:Math.round(e.hp*Math.pow(r,.9)),atk:Math.round(Math.max(e.atk,(e.atk-D(b))*Math.pow(H(l)/H(b),.8)+D(l))),exp:Math.round(e.exp*Math.sqrt(r))};}
 const BOSSUP=[1.2,1.1]; // 모든 보스의 체력과 공격력에 곱한다
+// 보스마다 따로 더 곱한다 [체력, 공격]. 처음 하는 사람을 흉내 낸 시험으로 중간 보스 1~3번, 최종 보스 1~5번, 숨은 보스 5~20번 안에 깨지게 맞췄다
+const BOSSX={tengu:[1.1,1.15],shade:[1.55,1.85],scale:[1.15,1.25],dori:[1.5,1.4],ink:[1.15,1.3],mung:[1.1,1.2],gmung:[1.25,1.35],mharu:[1,.9],mdori:[1,.9],jjaeng:[.92,.87],grinb:[1.1,1.15],cam:[1.15,1.25],rainy:[1.25,1.4],degul:[1.3,1.5],seori:[1.1,1.2],tick:[1.12,1.3],blinky:[1.25,1.5],itl:[1.4,1.8],gacha:[1.05,1.05],miru:[1.05,1.05],hid4:[1.25,1.35]};
 async function runBattle(ids){const S=G.S;G.lastSpared=false;
  const cs=crew(),PX=cs.length>2?[92,30,78]:[70,40],PY=cs.length>2?[26,122,222]:cs.length<2?[125]:[70,180];
  const mk=(k,i)=>({k,name:NAME[k],hp:Math.max(1,S[HPK[k]]),st:stats(k),x:PX[i],y:PY[i],pose:'idle',t:0,shake:0});
  B={party:cs.map(mk),opt:{},foes:[],hits:0,lampT:0,echo:0,saves:worn('lantern')?GEAR.lantern.save:0,tp:Math.max(0,...S.acc.map(a=>GEAR[a].tp||0)),turn:0,fx:[],pops:[],bullets:[],mode:'menu',info:'',buff:{},dim:0,menu:null,cur:null,tgt:null,took:{}};
- ids.forEach((id,i)=>{let e=ENEMIES[id];if(e.scale||e.help){const n=e.scale?Math.max(0,S.lv-e.scale):0,w=e.grow||[.07,0,.03],z=easeFor(id);e={...e,hp:Math.round(e.hp*(1+n*w[0]+n*n*w[1])*(G.rematch?(e.re||[1.2])[0]:1)*(id==='scare'&&S.flags.dori?1.3:1)*z[2]),atk:Math.round(e.atk*(1+n*w[2])*(G.rematch?(e.re||[0,1.45])[1]:1)*z[1]),ease:z[1],exp:G.rematch?200:e.exp,gold:G.rematch?0:e.gold};}if(!e.scale)e=levelUp(id,e);if(e.boss&&!e.pct&&!e.tutor)e={...e,hp:Math.round(e.hp*BOSSUP[0]),atk:Math.round(e.atk*BOSSUP[1])};B.foes.push({id,e,name:e.name+(ids.filter(q=>q===id).length>1?' '+'가나다'[ids.slice(0,i).filter(q=>q===id).length]:''),hp:e.hp,max:e.hp,mercy:0,poison:0,x:e.boss&&ids.length<2?505:ids.length>2?[450,550,470][i]:ids.length>1?(i?540:455):505,y:e.boss&&ids.length<2?(e.sheet?295:235):ids.length>2?[135,205,290][i]:ids.length>1?(i?265:165):220,used:{},mood:-1,shake:0,alpha:1,say:''});});
+ ids.forEach((id,i)=>{let e=ENEMIES[id];if(e.scale||e.help){const n=e.scale?Math.max(0,S.lv-e.scale):0,w=e.grow||[.07,0,.03],z=easeFor(id);e={...e,hp:Math.round(e.hp*(1+n*w[0]+n*n*w[1])*(G.rematch?(e.re||[1.2])[0]:1)*(id==='scare'&&S.flags.dori?1.3:1)*z[2]),atk:Math.round(e.atk*(1+n*w[2])*(G.rematch?(e.re||[0,1.45])[1]:1)*z[1]),ease:z[1],exp:G.rematch?200:e.exp,gold:G.rematch?0:e.gold};}if(!e.scale)e=levelUp(id,e);if(e.boss&&!e.pct&&!e.tutor){const x=BOSSX[id]||[1,1];e={...e,hp:Math.round(e.hp*BOSSUP[0]*x[0]),atk:Math.round(e.atk*BOSSUP[1]*x[1])};}B.foes.push({id,e,name:e.name+(ids.filter(q=>q===id).length>1?' '+'가나다'[ids.slice(0,i).filter(q=>q===id).length]:''),hp:e.hp,max:e.hp,mercy:0,poison:0,x:e.boss&&ids.length<2?505:ids.length>2?[450,550,470][i]:ids.length>1?(i?540:455):505,y:e.boss&&ids.length<2?(e.sheet?295:235):ids.length>2?[135,205,290][i]:ids.length>1?(i?265:165):220,used:{},mood:-1,shake:0,alpha:1,say:''});});
  setScene('battle');bgm({frog:'lumi',lumi:'lumi',tengu:'boss',boss:'boss',shade:'final',scare:'hidden1',scale:'boss',dori:'lumi',ink:'boss',mung:'boss',gmung:'final2',gacha:'kkwang1',mharu:'mirror',jjaeng:'sunny',grinb:'boss',cam:'boss',rainy:'rainy',miru:'final',degul:'boss',seori:'boss',tick:'boss',blinky:'boss',itl:'itl',hid4:'queen',hwa:'guild'}[ids[0]]||'battle');G.fade=1;fadeTo(0,14);
  const nm=B.foes.map(f=>f.e.name);{const last=nm[nm.length-1],j=(last.charCodeAt(last.length-1)-44032)%28?'이':'가';await note((ids.length>1&&new Set(nm).size===1?nm[0]+' 무리가':[...new Set(nm)].join(', ')+j)+' 나타났다!');}
- {const L={scare:EASE,gacha:EASE2}[ids[0]],z=L&&L.find(q=>q[0]===S.flags[tryKey(ids[0])]);if(z)await note(`${ENEMIES[ids[0]].name}: "${z[3]}"`);}
+ {const L={scare:EASE,gacha:EASE2}[ids[0]],z=L&&L.find(q=>q[3]&&q[0]===S.flags[tryKey(ids[0])]);if(z)await note(`${ENEMIES[ids[0]].name}: "${z[3]}"`);}
  if(G.war&&ids[0]==='hwa')B.war=G.war;
  while(true){if(B.war&&await warTop())return'war';B.turn++;B.buff={};for(const f of B.foes)f.lastAct=null; // '연달아'는 같은 턴 안에서만 따진다
   for(const f of foes())if(f.e.moods){let n;do n=Math.random()*f.e.moods.length|0;while(n===f.mood);f.mood=n;f.say=pick(f.e.moods[n].say);}
@@ -129,7 +133,7 @@ async function commandPhase(){const plan=[];let ms=alive();B.mode='menu';
   plan.push(a);i++;}
  B.cur=null;B.mode='act';for(const a of plan)if(a.c!==0&&a.c!==4)await doAction(a);
  const atk=plan.filter(a=>a.c===0&&foes().length);if(atk.length)await attackPhase(atk);
- for(const f of foes())if(f.poison>0){f.poison--;await damage(f,Math.round(6+G.S.lv*2.5),'#c58bff');await wait(18);}
+ for(const f of foes())if(f.poison>0){f.poison--;await damage(f,poisonHit(),'#c58bff');await wait(18);}
  await wait(12);}
 // 허수는 바로 전 턴에 쓴 스킬을 또 쓰면 외워서 절반만 맞는다 (기본 공격은 안 외운다)
 function learned(m,t,key){if(!t.e.learn)return 1;const L=t.known=t.known||{},p=L[m.k],same=!!p&&p.key===key&&B.turn-p.turn<=1;L[m.k]={key,turn:B.turn};if(same)popup('외웠다!',{x:t.x,y:t.y-30,e:t.e},'#8f8bb0');return same?.5:1;}
