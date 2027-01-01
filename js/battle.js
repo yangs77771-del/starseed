@@ -22,7 +22,7 @@ function stats(k){const S=G.S,l=S.lv-1,c=Math.max(0,...S.acc.map(a=>GEAR[a].def|
  const b=worn('brooch')?8:0,F=S.flags;return{hp:Math.round((44+l*8)*H*(F.solo?LUMI3.hp:1)),atk:8+l*1.8+b,mag:(12+l*2.5+b+(F.staff?LUMI3.staff+(F.brokestaff?45:0):0))*(F.starlit?LUMI3.awake:1),def:1+l*.8+c,crit:.05+cr};}
 function healAll(){for(const k in HPK)G.S[HPK[k]]=stats(k).hp;}
 function healClamp(){for(const k in HPK)G.S[HPK[k]]=Math.min(G.S[HPK[k]],stats(k).hp);}
-const AWK_UP=1.3,STORM=[0,12,20]; // 각성 배율, 달빛 난사 1200%와 최종 각성 2000% (강화와 직업에 상관없이 고정)
+const AWK_UP=1.3,STORM=[0,12,30]; // 각성 배율, 달빛 난사 1200%와 최종 각성 3000% (강화와 직업에 상관없이 고정)
 // 달빛 난무의 각성은 횟수가 아니라 히든보스 노히트로 얻는다. 꽝이면 달빛 난사, 다섯 모두면 최종 각성 (hid4, hid5는 4장과 5장에서 만들 자리)
 const HIDDEN=['scare','gacha','miru','hid4','hid5'],moonMax=()=>G.S.moon||0,moonLv=()=>Math.min(G.S.moonUse??9,moonMax()),nhCount=()=>HIDDEN.filter(k=>(G.S.nh||{})[k]).length;
 function giveMoon(n){const S=G.S,k='thousand';S.moon=Math.max(n,S.moon||0);delete S.moonUse;S.ranks[k]=Math.max(1,S.ranks[k]||0);if(!S.slots.includes(k)&&S.slots.length<MAX_SLOTS)S.slots.push(k);return skName(k);}
