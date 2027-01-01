@@ -69,7 +69,8 @@ const ITEMS={
  bread:{name:'갓 구운 빵',price:15,heal:45,desc:'체력 45 회복.'},
  stew:{name:'버섯 스튜',price:45,heal:120,desc:'체력 120 회복.'},
  candy:{name:'별사탕',price:30,tp:40,desc:'전투 중 TP 40 회복.'},
- feather:{name:'부활의 깃털',price:60,revive:.5,desc:'쓰러진 동료를 일으킨다.',need:'lumi'},
+ feather:{name:'부활의 깃털',price:60,revive:.5,desc:'쓰러진 동료를 체력 절반으로 일으킨다.',need:'lumi'},
+ talis:{name:'부활의 부적',ch:2,price:300,revive:1,desc:'쓰러진 동료를 체력 가득 일으킨다.'},
  ward:{name:'강화 보호권',price:50,ward:1,desc:'강화에 실패해도 단계가 안 떨어진다.'},
 };
 // 허수에게 진 횟수(재도전 횟수)에 따라 조용히 약해진다: [횟수, 공격 배율, 체력 배율, 그 횟수가 된 순간의 대사]

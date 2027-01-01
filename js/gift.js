@@ -8,6 +8,7 @@ const GIFTS={
  wp:['직업 무기 +10',S=>giveWep(JOBWEP[S.job]||'big',10)],
  mk:['천 년 목검 +5',()=>giveWep('dummy',5)],
  it:['회복 아이템 10개씩',S=>{addAll(S.items,['bread','stew','candy','feather'],10);return'빵, 스튜, 별사탕, 부활의 깃털 10개씩';}],
+ rv:['부활의 부적 5개',S=>{addAll(S.items,['talis'],5);return'부활의 부적 5개 (쓰러진 동료를 체력 가득 살린다)';}],
  wd:['강화 보호권 20개',S=>{addAll(S.items,['ward'],20);return'강화 보호권 20개';}],
  mt:['재료 30개씩',S=>{addAll(S.mats,Object.keys(MATS),30);return'모든 재료 30개씩';}],
  aw:['달빛 난사 (달빛 난무 각성)',()=>giveMoon(1)],
