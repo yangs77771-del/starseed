@@ -12,7 +12,7 @@ async function poolTalk(k){const F=G.S.flags;if(!k)return say('',pick(SAME));if(
 {const add=(id,f)=>{const old=MAPS[id];MAPS[id]=()=>f(old,G.S.flags);};
  // 웅덩이를 먼저 놓아야 해서 newMap 직후에 끼워 넣는다
  const nm=newMap;let hook=null;newMap=function(w,h){const m=nm(w,h);if(hook){const f=hook;hook=null;m.spots=[];f(m);}return m;};
- const POOLS={under:m=>{pool(m,7,15);pool(m,23,15);pool(m,38,14,'sh1');},coast:m=>{pool(m,9,15);pool(m,26,14);pool(m,39,15,'sh2');},tower:m=>{pool(m,12,4,'sh3');}};
+ const POOLS={under:m=>{pool(m,7,15);pool(m,23,15);pool(m,38,14,'sh1');},coast:m=>{pool(m,9,15);pool(m,26,14);pool(m,39,15,'sh2');},tower:m=>{pool(m,5,8,'sh3');}};
  for(const id in POOLS)add(id,(old,F)=>{const keep=[];hook=m=>{POOLS[id](m);keep.push(...m.spots);};const m=old();m.spots.push(...keep);
   if(id==='under'&&F.starlit){m.exits.push({x:0,y:12,w:1,h:2,to:'deep',tx:18,ty:9,dir:2});if(!F.mirOpen)m.door={x:1,y:12,w:1,h:2,wet:1,run:deepDoor};}return m;});}
 async function deepDoor(){const F=G.S.flags,n=shards();if(n<3)return say('',`물이 거울처럼 굳어 있다. 조각 세 개가 빠진 자리가 있다. (${n}/3)\n거울 너머에서 누가 이쪽을 보고 있는 것 같다.`);if(!F.jjaeng){await say('','조각 세 개가 꼭 맞는다. 그런데 거울이 꿈쩍도 안 한다.');return say('루미','...아직 아닌가 봐. 아빠의 등대에 먼저 가 보자.\n거기 가면 이 애한테 해 줄 말이 생길 것 같아.');}
