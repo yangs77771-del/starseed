@@ -22,7 +22,6 @@ function makeCheat(){
   if(on.clip){const x=o.x,y=o.y;o.x=clamp(x+dx,0,(M.w-1)*TS);o.y=clamp(y+dy,0,(M.h-1)*TS);return o.x!==x||o.y!==y;}
   const n=Math.ceil(Math.hypot(dx,dy)/6);let ok=false;for(let i=0;i<n&&move0(o,dx/n,dy/n);i++)ok=true;return ok;};}
  // 벽 속에서 노클립을 끄면 가장 가까운 빈자리로 옮긴다
- const unstick=()=>{if(!M||G.scene!=='world'||freeAt(P.x,P.y))return;let best=null,d=1e9;for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){const q=Math.hypot(x*TS-P.x,y*TS-P.y);if(q<d&&freeAt(x*TS,y*TS)){d=q;best=[x*TS,y*TS];}}if(best){[P.x,P.y]=best;P.trail=P.trail.map(()=>[P.x,P.y,P.dir]);}};
  const free=()=>playing()&&G.scene==='world'&&!G.busy&&!G.layers.length;
  const need=(ok,why,f)=>()=>{if(!ok()){msg=why;return;}mark();msg=f()||'됐어요!';};
  const inGame=f=>need(playing,'저장 칸을 골라 게임을 시작한 뒤에 쓰세요.',f),walk=f=>need(free,'마을이나 숲을 걸어 다닐 때만 돼요. (전투, 대화, 메뉴 중에는 안 돼요)',f),fight=f=>need(()=>B&&G.scene==='battle'&&foes().length,'전투 중에만 돼요.',()=>{B.cheat=1;return f();});
@@ -34,7 +33,7 @@ function makeCheat(){
  const FR={ch3:1,boated:1,sunArr:1,grinSeen:1,grinb:'friend',granB:1,kidB:1,stuSeen:1,wallSeen:1,p_ph1:1,p_ph2:1,p_ph3:1,photo:1},front=(f={})=>{const S=G.S;story({...CH1,...CH2},{...CH1F,...CH2F});for(const k of[...SOLO,...Object.keys(FR),'cam','rainy','ch3end','lakeSeen','camSeen','rainSeen'])delete S.flags[k];Object.assign(S.flags,f);S.lv=Math.max(S.lv,20);all(S.items,{skewer:1,tonic:1,dango:1},4);};
  const lv=n=>inGame(()=>{const S=G.S;S.lv=clamp(n(S.lv),1,MAX_LV);S.exp=0;healAll();if(B)for(const m of B.party){m.st=stats(m.k);m.hp=m.st.hp;}save();return'레벨 '+S.lv;});
  const all=(o,src,n)=>{for(const k in src)o[k]=Math.max(o[k]||0,n);};
- const toggle=k=>()=>{on[k]^=1;if(k==='clip'&&!on.clip)unstick();msg=on[k]?'켰어요':'껐어요';};
+ const toggle=k=>()=>{on[k]^=1;if(k==='clip'){G.clip=on.clip;if(!on.clip&&G.scene==='world')unstick();}msg=on[k]?'켰어요':'껐어요';};
  const LIST=()=>[
   ['켜고 끄기',[['god','무적'],['big','한 방에 쓰러뜨리기'],['tp','TP 무한'],...(MAIN?[['safe','몬스터가 안 쫓아옴'],['clip','노클립 (벽 통과)']]:[])].map(([k,n])=>[(on[k]?'● ':'○ ')+n,toggle(k),on[k]])],
   ['전투 중',[['체력 모두 회복',fight(()=>{for(const m of B.party){m.hp=m.st.hp;if(m.pose==='down')m.pose='idle';}})],['상대 체력 절반',fight(()=>{for(const f of foes())f.hp=Math.max(1,Math.min(f.hp,Math.floor(f.max*.49)));return'다음 턴부터 2페이즈예요 (있는 보스만)';})],['마음 100%',fight(()=>{for(const f of foes())f.mercy=100;return'"대화"에서 "친구가 되기"를 고르세요';})]]],

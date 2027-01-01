@@ -91,9 +91,12 @@ function enterMap(n,x,y,dir,half){const S=G.S;M=MAPS[n]();M.id=n;S.map=n;Object.
 const solid=(x,y)=>{const i=Math.floor(x/TS),j=Math.floor(y/TS);return i<0||j<0||i>=M.w||j>=M.h||!!M.block[j*M.w+i];};
 const freeAt=(x,y)=>!solid(x+11,y+26)&&!solid(x+37,y+26)&&!solid(x+11,y+45)&&!solid(x+37,y+45);
 function moveBody(o,dx,dy){let r=false;if(dx&&freeAt(o.x+dx,o.y)){o.x+=dx;r=true;}if(dy&&freeAt(o.x,o.y+dy)){o.y+=dy;r=true;}return r;}
+// 벽이나 사람과 겹쳐 못 움직일 때 가장 가까운 빈 칸으로 꺼낸다. 사방이 막힌 작은 틈은 건너뛴다.
+function unstick(max=1e9){if(!M||freeAt(P.x,P.y))return true;const room=(x,y)=>{const v=new Set([y*M.w+x]),q=[[x,y]];while(q.length&&v.size<12){const[a,b]=q.pop();for(const[c,d]of DV){const i=(b+d)*M.w+a+c;if(!v.has(i)&&freeAt((a+c)*TS,(b+d)*TS)){v.add(i);q.push([a+c,b+d]);}}}return v.size>=12;};
+ const L=[];for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){const d=Math.hypot(x*TS-P.x,y*TS-P.y);if(d<=max&&freeAt(x*TS,y*TS))L.push([d,x,y]);}L.sort((a,b)=>Math.round(a[0]-b[0])||b[2]-a[2]);const k=L.find(q=>room(q[1],q[2]));if(!k)return false;P.x=k[1]*TS;P.y=k[2]*TS;P.trail=P.trail.map(()=>[P.x,P.y,P.dir]);return true;}
 const DV=[[0,1],[0,-1],[-1,0],[1,0]];
 function worldUpdate(active){if(!M)return;if(M.title>0)M.title--;if(!active){P.moving=false;return;}
- if(M.grace>0)M.grace--;
+ if(!G.clip)unstick();if(M.grace>0)M.grace--;
  let dx=(held.right?1:0)-(held.left?1:0),dy=(held.down?1:0)-(held.up?1:0);P.moving=false;
  if(dx||dy){if(dx&&!dy)P.dir=dx>0?3:2;else if(dy&&!dx)P.dir=dy>0?0:1;else if((P.dir>1)!==true)P.dir=dy>0?0:1;else P.dir=dx>0?3:2;
   const sp=(held.no?4.6:3.1)*(dx&&dy?.75:1);

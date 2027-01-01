@@ -35,7 +35,7 @@ async function titleLoop(){bgm('title');let last=0;try{last=+localStorage.getIte
  if(S){const c=await choose([{label:'이어하기'},{label:'지우고 새로 시작'},{label:'저장 옮기기'},{label:'뒤로'}],{x:190,y:236,w:260});if(c===2){await giveCode(S,n);return titleLoop();}if(c===1){const d=await choose([{label:'취소'},{label:`${n+1}번을 정말 지운다`}],{x:170,y:236,w:300});if(d!==1)return titleLoop();S=null;}else if(c!==0)return titleLoop();}
  if(!S){const c=await choose([{label:'1장부터'},{label:'2장부터',right:'레벨 14'},{label:'저장 받기'},{label:'뒤로'}],{x:190,y:236,w:260});if(c===2){await takeCode(n);return titleLoop();}if(c!==0&&c!==1)return titleLoop();S=c?await ch2State():newState();if(!S)return titleLoop();}
  try{localStorage.setItem('starseed_slot',n);}catch(e){}
- await script(async()=>{await fadeTo(1);G.S=S;healClamp();let x=S.px,y=S.py;setScene('world');enterMap(S.map,x,y,0);if(!freeAt(P.x,P.y)){S.flags.solo?enterMap('under',16,19,0):enterMap('village',12,12,0);}
+ await script(async()=>{await fadeTo(1);G.S=S;healClamp();let x=S.px,y=S.py;setScene('world');enterMap(S.map,x,y,0);if(!unstick(2*TS)){S.flags.solo?enterMap('under',16,19,0):enterMap('village',12,12,0);}
   if(!S.flags.intro){enterMap('school',9,6,1);await fadeTo(0,50);await schoolStart();return;}await fadeTo(0);});}
 loadAll().then(async()=>{makeMiru();await pullSaves();try{const v=parseFloat(localStorage.getItem('starseed_vol'));if(!isNaN(v))G.vol=v;}catch(e){}setScene('title');titleLoop();requestAnimationFrame(loop);})
  .catch(e=>{g.fillStyle='#fff';g.font='20px sans-serif';g.fillText('불러오기 실패: '+e.message,20,40);});
