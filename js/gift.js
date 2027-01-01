@@ -24,6 +24,7 @@ const GIFTS={
  xl:['레벨을 3장 평균(22)으로 내리기',S=>{adjKeep(S);const n=Math.max(0,S.lv-22);S.lv-=n;S.exp=0;S.pts=Math.max(0,S.pts-n*2);return'레벨이 '+S.lv+'(으)로 바뀌었다';}],
  xm:['개기월식 지우기',S=>{adjKeep(S);S.moon=Math.min(1,S.moon||0);delete S.moonUse;return'개기월식 스킬이 사라졌다';}],
  xu:['레벨과 개기월식 되돌리기',S=>{const q=S.adj;if(!q)return'되돌릴 것이 없다';S.lv=Math.max(S.lv,q.lv);S.pts=Math.max(S.pts,q.pts);S.moon=Math.max(S.moon||0,q.moon);delete S.adj;return'레벨과 스킬이 원래대로 돌아왔다';}],
+ ln:['정체불명의 등불',()=>{gain('lantern');return'정체불명의 등불 (쓰러질 공격을 전투마다 3번 버틴다)';}],
  ac:['장신구 꾸러미',()=>{for(const k of['cloak','charm','brooch'])gain(k);return'튼튼한 망토, 달빛 부적, 별 브로치';}],
 };
 const giftMake=ks=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('')+'-'+ks.join('.');
